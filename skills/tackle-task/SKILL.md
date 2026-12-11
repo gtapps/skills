@@ -60,14 +60,18 @@ Use this structure:
     **Cost of doing nothing:** <specific consequence>
     ## Recommendation: <recommendation>
 
-For SHIP or SHIP WITH CAVEAT, append a minimal proposed approach, files to touch, and verification plan. For these two recommendations also answer each declared planning lens in one line, under a `## Lenses` heading placed before the proposed approach. (**Declared sections.** A project or a user can declare `## Planning lenses`. Look for the heading in the instruction files loaded for this session, at user level and at project level (`CLAUDE.md`, `AGENTS.md`), and in any file one of them points to for that heading; read a pointed-to file before using it. When a section is declared nowhere, say so in one line and continue.) When the verdict is Refined approach or Corrected scope, state every deviation from the source task as a table:
+For SHIP or SHIP WITH CAVEAT, append a minimal proposed approach, files to touch, and verification plan. For these two recommendations also answer each declared planning lens in one line, under a `## Lenses` heading placed before the proposed approach. (**Declared sections.** A project or a user can declare `## Planning lenses`. Look for the heading in the instruction files loaded for this session, at user level and at project level (`CLAUDE.md`, `AGENTS.md`), and in any file one of them points to for that heading; read a pointed-to file before using it. When a section is declared nowhere, say so in one line and continue.)
 
-    | Source proposed | This plan does instead | Why |
+For SHIP or SHIP WITH CAVEAT, also give every change the source proposes or asks to weigh its own row, optional and cost or maintenance sections included:
+
+    | Source item | Outcome | Why |
     |---|---|---|
+
+Outcome is exactly one of: done here (say how when it differs from the source), separate issue (cite its number, or give a proposed title for the operator to file), a note in an existing routine or checklist (name it and give the note's text), or dropped. "Follow-up" alone is not an outcome. A change the plan makes that the source never proposed gets its own row, with `none` as the source item.
 
 ## Boundaries
 
-- Do not edit files, create branches, comment, label, close, assign, push, or open a PR.
+- Do not edit files, create branches or issues, comment, label, close, assign, push, or open a PR.
 - Do not change collaboration mode. In Plan Mode, remain read-only and let the user decide what happens next.
 - Keep every proposed line traceable to the verified task; move unrelated observations outside the plan.
 
