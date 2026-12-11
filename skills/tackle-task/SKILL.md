@@ -67,11 +67,11 @@ Unless the verdict is Nothing to do, give every change the source proposes or as
     | Source item | Outcome | Why |
     |---|---|---|
 
-Outcome is exactly one of: done here (say how when it differs from the source), separate issue, a note in an existing routine or checklist (name it), or dropped. "Follow-up" alone is not an outcome.
+Outcome is exactly one of: done here (say how when it differs from the source), separate issue, a note in an existing routine or checklist (name it), or dropped. "Follow-up" alone is not an outcome. A change the plan makes that the source never proposed gets its own row, with `none` as the source item. These outcomes are recommendations; filing an issue is not part of this skill.
 
 ## Boundaries
 
-- Do not edit files, create branches, comment, label, close, assign, push, or open a PR.
+- Do not edit files, create branches or issues, comment, label, close, assign, push, or open a PR.
 - Do not change collaboration mode. In Plan Mode, remain read-only and let the user decide what happens next.
 - Keep every proposed line traceable to the verified task; move unrelated observations outside the plan.
 
