@@ -62,7 +62,7 @@ Use this structure:
 
 For SHIP or SHIP WITH CAVEAT, append a minimal proposed approach, files to touch, and verification plan. For these two recommendations also answer each declared planning lens in one line, under a `## Lenses` heading placed before the proposed approach. (**Declared sections.** A project or a user can declare `## Planning lenses`. Look for the heading in the instruction files loaded for this session, at user level and at project level (`CLAUDE.md`, `AGENTS.md`), and in any file one of them points to for that heading; read a pointed-to file before using it. When a section is declared nowhere, say so in one line and continue.)
 
-Unless the verdict is Nothing to do, give every change the source proposes or asks to weigh its own row, optional and cost or maintenance sections included:
+For SHIP or SHIP WITH CAVEAT, also give every change the source proposes or asks to weigh its own row, optional and cost or maintenance sections included:
 
     | Source item | Outcome | Why |
     |---|---|---|
