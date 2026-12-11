@@ -67,7 +67,7 @@ Unless the verdict is Nothing to do, give every change the source proposes or as
     | Source item | Outcome | Why |
     |---|---|---|
 
-Outcome is exactly one of: done here (say how when it differs from the source), separate issue, a note in an existing routine or checklist (name it), or dropped. "Follow-up" alone is not an outcome. A change the plan makes that the source never proposed gets its own row, with `none` as the source item. These outcomes are recommendations; filing an issue is not part of this skill.
+Outcome is exactly one of: done here (say how when it differs from the source), separate issue, a note in an existing routine or checklist (name it), or dropped. "Follow-up" alone is not an outcome. A change the plan makes that the source never proposed gets its own row, with `none` as the source item.
 
 ## Boundaries
 
