@@ -1,4 +1,4 @@
-# Shared by all three drivers. git.json is the authoritative evidence the host reads, so it
+# Called by evidence.sh for every executor. git.json is the authoritative evidence the host reads, so it
 # is built in a temp file and moved only on success: a half-written or empty one would be
 # read as fact. $h is required non-empty, else committed would read true (h != b) purely
 # because rev-parse failed. Callers set WT, BASE and RUN before calling.

@@ -44,18 +44,22 @@ if [ -f "$RUN/git.json" ]; then
   else
     PHASE="finished   (no result.json)"
   fi
+elif [ -f "$RUN/execution.json" ]; then
+  PHASE=$(jq -r .status "$RUN/execution.json")
 elif pgrep -f "run_${EXEC}\.sh ${RUN}" >/dev/null 2>&1; then
   PHASE="running"
 elif [ "$EXEC" = claude ]; then
   # A subagent leaves no driver process and no executor.log; the host's completion
-  # notification is the only end signal, and finish_claude.sh writes git.json then.
+  # notification is the only end signal, and evidence.sh writes git.json then.
   PHASE="running (subagent, no executor log)"
 else
   PHASE="driver gone, no git.json (killed or crashed)"
 fi
 
 started=$(stat -c %Y "$RUN/prompt.md" 2>/dev/null || echo "$now")
-logm=$(stat -c %Y "$LOG" 2>/dev/null || echo "$now")
+logm=$(stat -Lc %Y "$LOG" 2>/dev/null || echo "$now")
+errm=$(stat -Lc %Y "$RUN/stderr.log" 2>/dev/null || echo 0)
+if (( errm > logm )); then logm=$errm; fi
 ELAPSED=$(fmt $(( now - started )))
 IDLE=$(fmt $(( now - logm )))
 

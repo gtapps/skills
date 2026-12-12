@@ -1,18 +1,19 @@
 ---
 name: delegate-plan
-description: Claude Code only. Hand an approved implementation plan to an executor (codex, grok or copilot headless in auto mode, or a claude subagent) that implements it inside a worktree at the exact grounded commit, then bring back git-derived evidence and stop at the operator's decision. The executor implements only; it never stages, commits, pushes or opens a PR. Trigger on "/delegate-plan <executor> [--model <m>] [--effort <e>] [plan]", "/delegate-plan <executor> --resume", "/delegate-plan status", and any request to have codex, grok, copilot or a claude subagent implement or continue a plan, or to check on a running delegation. Do NOT use to have this session implement (worktree-ship), to review a plan (delegate-plan-review, final-plan-check), to prepare settled decisions for an executor missing context (plan-implementation), or to review, commit and open the PR (the operator's /review-to-pr or /commit-open-pr, after this skill stops).
-compatibility: Requires Claude Code as the host; Codex, Grok, and Copilot may be delegated executors. Requires jq, the Monitor tool, and the chosen executor CLI (codex, grok or copilot) authenticated; the claude executor needs only the Agent tool.
+description: Claude Code only. Use /delegate-plan to hand an approved plan to Codex, Grok, Copilot, Antigravity or a Claude subagent in an isolated worktree, resume implementation, or check its status. Return independently verified Git evidence and stop before stage, commit, push or PR. Use delegate-plan-review for external critique and worktree-ship for host implementation.
 ---
 
 # delegate-plan
+
+Requires Claude Code, delegate v1, Python 3.10+ with jsonschema and jq. Use Monitor with an authenticated Codex, Grok, Antigravity or Copilot CLI. Claude uses the native Agent tool.
 
 Resolve `<name-skill-dir>` to the absolute installed directory of the named skill before executing the commands below.
 
 The plan is approved and contract-level (per-step Verify, fence, stop-and-ask). This skill
 makes another agent implement it without the planning transcript, in a worktree Claude
 controls, and brings back evidence Claude derives itself rather than the executor's word.
-The executor is a foreign CLI (codex, grok, copilot) or a claude subagent; the evidence
-contract is the same for all four.
+The executor is a foreign CLI (codex, grok, copilot, agy) or a claude subagent; the evidence
+contract is the same for all five.
 
 **The executor implements only.** It does not stage, commit, push, or open a pull request,
 and it needs no `gh`. That is deliberate: it collapses the executor's permission surface to
@@ -25,11 +26,11 @@ not commit on their behalf; `/commit` says the cleanup pass may only be skipped 
 operator asks for it ("Don't decide to skip on your own"), and the operator is the one who
 knows the executor already ran its own simplify.
 
-Invocation: `/delegate-plan codex|grok|copilot|claude [--model <m>] [--effort <e>] [plan-path]`,
-`/delegate-plan codex|grok|copilot|claude --resume ["<instruction>"]` (instruction defaults to
+Invocation: `/delegate-plan codex|grok|copilot|agy|claude [--model <m>] [--effort <e>] [plan-path]`,
+`/delegate-plan codex|grok|copilot|agy|claude --resume ["<instruction>"]` (instruction defaults to
 "continue"), or `/delegate-plan status [run-dir]`.
 
-Model and effort: the flag if given, else the executor's entry in `config.json`, else
+Model and effort: the flag if given, else workflow settings, then shared delegate settings, then
 whatever the harness does on its own (`null`). Never pick one here. Both are frozen into
 `freeze.json` at step 4, so a resume runs with the same values. For the claude executor,
 `--model` becomes the Agent call's `model` and `--effort` its `effort`. Claude's levels are
@@ -50,18 +51,9 @@ the branch slug.
 - `result.schema.json`: the executor's final message shape (advisory; git is the evidence).
 - `config.json`: per-executor default `model` and `effort`, `null` meaning the harness
   default. A flag on the invocation overrides it. A file at ${XDG_CONFIG_HOME:-~/.config}/delegate-plan/config.json overrides the tracked defaults key by key, including max_resumes (default 2), and is not touched by skill updates.
-- `scripts/finish_claude.sh <run-dir> <reply-file>`: the claude executor's stand-in for a
-  driver's ending. Turns the subagent's final reply into `result.json` (when it parses),
-  writes `git.json`, and prints the `DELEGATE_DONE executor=claude` line.
-- `scripts/run_codex.sh`, `scripts/run_grok.sh`, `scripts/run_copilot.sh`:
-  `<run-dir> [--resume "<text>"]`. Each writes `executor.log`, `result.json`, `session.txt`,
-  `git.json` into the run dir and prints exactly one stdout line:
-  `DELEGATE_DONE executor=<x> exit=<rc> result=<path>`, plus one kind of mid-run line:
-  `DELEGATE_STALL executor=<x> idle=<n>s log=<path>`, at most once per stall, when
-  `executor.log` has not changed for 10 minutes (a recovery is silent: it needs no action,
-  so it earns no wake). They share `scripts/_write_git_json.sh`, which derives `git.json`,
-  and `scripts/_wait_child.sh`, which waits for the executor and emits the stall line; both
-  are the same for every executor.
+- `scripts/evidence.sh <run-dir>` collects git.json independently and publishes only the current validated result.json.
+- `scripts/resume.sh <run-dir> [instruction]` checks the cap and prepares the next turn.
+- The delegate skill owns all harnesses, completion markers, session IDs, logs and stall notifications.
 - `scripts/status.sh [run-dir]`: read-only snapshot of one delegation (phase, elapsed,
   idle, last thing the executor said or ran, worktree diff), built from the run dir files
   and `git status`. Without an argument it picks the newest run dir whose
@@ -77,7 +69,7 @@ the branch slug.
 
 ## Procedure
 
-**1. Resolve the plan.** Print the Suggested goal line (section below) before resolving
+**1. Resolve the plan.** Check that delegate v1 is installed and callable before creating a worktree. For agy check auto availability first. Restricted user namespaces can prevent auto mode. Never fall back to native. Print the Suggested goal line (section below) before resolving
 the plan. The path argument if given, otherwise this session's plan file; if
 several exist under `~/.claude/plans/`, the one this session wrote, else the newest by
 mtime, and say which. It must contain a `## Steps` section; if it doesn't, stop and
@@ -109,70 +101,27 @@ grounded against, which is why the worktree is created by hand first. In the wor
 **4. Freeze.** From inside the worktree, literal absolute path (the worktree checker rejects
 an inline heredoc or `sed` here; a script by absolute path passes):
 
-    bash <delegate-plan-skill-dir>/scripts/setup_run.sh <executor> <plan-path> [--model <m>] [--effort <e>]
+    DELEGATE_DIR=<delegate-skill-dir> bash <delegate-plan-skill-dir>/scripts/setup_run.sh <executor> <plan-path> [--model <m>] [--effort <e>]
 
 It creates the run dir, copies the plan to `plan.md`, writes `freeze.json` (including the
 resolved `model` and `effort`), renders
 `prompt.md` (`wrapper.md` with its placeholders substituted, `{{SIMPLIFY}}` being the
 executor's own cleanup skill, then `plan.md`) and prints the run dir path: note it. From
-here `plan.md` is the contract, not the source file. Exit 2 means the plan has no `## Steps`
-section: stop and say so.
+here `plan.md` is the contract, not the source file. On any setup error stop and report the diagnostic.
 
-**5. Run under Monitor** (codex, grok, copilot), **or as a subagent** (claude).
+**5. Execute.** Invoke `Skill(skill: "delegate", args: "--prepared <run-dir>/request.json")` inline.
+Record this run and the step 6 continuation first. For a resume append `--follow <run-dir>/follow.md`.
+The delegate skill runs one Monitor per CLI and handles stalls. Claude uses an inherited-permission
+background general-purpose agent. It has no Monitor cap, stall events or cross-host resume.
+Notify the operator. Wait for DELEGATE_DONE or terminal failure. Never treat launch as completion.
 
-*claude:* one Agent call, in the background, and its completion notification is the end
-signal:
+**6. Collect evidence even after failure.** Run
 
-    Agent(subagent_type: "general-purpose",
-          description: "delegate-plan claude on <branch>",
-          model: <freeze.json.model, only when non-null>,
-          effort: <freeze.json.effort, only when non-null>,
-          prompt: "Your cwd is <worktree>. Read <run-dir>/prompt.md and follow it exactly.
-                   Your final reply must be only the JSON object it asks for, nothing else.")
+    bash <delegate-plan-skill-dir>/scripts/evidence.sh <run-dir>
 
-The effort also reaches the reviewer subagents the executor dispatches, and a `SendMessage`
-resume keeps it (probed on CC 2.1.295).
-
-Tell the operator it is running and that they can keep working. What claude lacks, say
-once: no `DELEGATE_STALL`, no 30m cap, no `session.txt`, and the subagent runs in this
-session's permission mode, so a headless delegation needs the host in auto mode. During
-its cleanup pass the executor dispatches reviewer subagents and waits for them by ending
-its turn; those stops do not notify this session (a completion notification fires only
-when the agent stops with no live children), so the single notification that arrives is
-the end. The fence
-is the wrapper's prose plus check 4 in step 6; nothing mechanical refuses a commit. When the
-notification arrives, write the agent's final reply verbatim to `<run-dir>/reply.txt` with
-the Write tool, then run
-
-    bash <delegate-plan-skill-dir>/scripts/finish_claude.sh <run-dir> <run-dir>/reply.txt
-
-which prints the same `DELEGATE_DONE executor=claude exit=0 result=<path>` line the drivers
-print. Continue at step 6 as for any executor.
-
-*codex, grok, copilot:* literal absolute paths (shell variables do not survive into the
-Monitor call):
-
-    Monitor(
-      command: 'bash <delegate-plan-skill-dir>/scripts/run_<executor>.sh <run-dir>',
-      description: 'delegate-plan <executor> on <branch>',
-      timeout_ms: 1800000)
-
-Tell the operator it is running and that they can keep working. The 30m cap is the tool's
-maximum and doubles as the spend cap: on timeout the driver kills the executor and the run
-is reported as *timed out*, with the resume command below, not as an executor failure.
-
-While it runs the Monitor is silent unless something is wrong; do not poll it. A
-`DELEGATE_STALL` line means the executor has written nothing for 10 minutes. Read the last
-assistant text in `executor.log` (grok: the last `message.content[]` of type `text`; codex:
-the last `item.completed`), send a `PushNotification` of the form
-`<executor> <branch> idle <n>m: <last text>`, and keep waiting. Do not kill or resume it:
-a long test run and a hang look identical from outside, and only the outcome tells them
-apart; the 30m cap is the backstop. A recovery is silent by design; the next line is
-`DELEGATE_DONE`.
-
-**6. When the Monitor ends** (or `finish_claude.sh` has run). Normally with one
-`DELEGATE_DONE executor=<x> exit=<rc> result=<path>` line. If the Monitor ends with no such
-line (hard kill, driver crash), treat it as `exit=143` below. Read `result.json` (the
+A missing marker after a killed executor counts as exit 143. For other nonzero exits,
+report failure with the current stderr.log and execution.json error. Never use an older turn.
+Read `result.json` (the
 executor's claims, may be absent) and `git.json` (authoritative: `base_sha`, `head_sha`,
 `committed`, `files_touched`, `uncommitted`; missing or empty means the driver could not
 read the worktree: outcome "failed", say so, and check `git.json.err` in the run dir). Re-hash the source plan file the same way (bare hash, no filename): if it differs
@@ -206,8 +155,7 @@ report in step 7.
   even when the plan's Verify literally names it). Anything git-writing or `gh` is out of
   scope by construction, so a block on one of those is a wrapper violation, not a
   missing permission: report it, never widen the gate. If in-plan and
-  `freeze.json.resumes < freeze.json.max_resumes`, resume: run the driver with `--resume "<go-ahead naming the
-  command>"` under Monitor exactly as in step 5, then return here. Otherwise the outcome is
+  `freeze.json.resumes < freeze.json.max_resumes`, resume via Resume mode with an explicit go-ahead naming the command, then return here. Otherwise the outcome is
   "blocked, operator decides".
 
 - `status: stopped`: the operator's decision, but never on the executor's word alone. When
@@ -264,16 +212,14 @@ PR in this session.
 worktree, the newest run dir whose `freeze.json.worktree` equals `$PWD`; otherwise (fresh
 session in the main checkout) the newest run dir whose `freeze.json.worktree` is under this
 repo's `.claude/worktrees/`, then `EnterWorktree(path)` into it first. Say which run dir was
-picked. Then run the same driver with `--resume "<instruction>"` under Monitor (step 5) and
-continue at step 6. The driver increments `freeze.json.resumes` and reuses the id in
-`session.txt` (`codex exec resume <id>`, `grok --resume <id>`, `copilot --resume=<id>`); it
-never uses `--last`.
+picked. Check that the executor matches. For a finished legacy CLI run with no request.json,
+run `bash <delegate-plan-skill-dir>/scripts/import_legacy.sh <run-dir>` once to preserve the original evidence and import its frozen settings. Stop on failure. Do not start a fresh turn
+as a substitute. For Claude require the same live agent in this host session.
 
-*claude:* the run is resumable only in the session that launched it, and only while that
-agent still exists: `SendMessage` the instruction to the same agent, bump
-`freeze.json.resumes` with the drivers' `jq` line, and on its next completion go through
-`finish_claude.sh` and step 6 again. From a fresh session there is no agent to resume; say
-so and offer a fresh `/delegate-plan claude`, exactly as the missing `session.txt` case does.
+    bash <delegate-plan-skill-dir>/scripts/resume.sh <run-dir> [instruction]
+
+If this fails, stop. Otherwise repeat step 5 with --follow, then step 6. Only the plan
+workflow reserves a resume. Delegate reuses the explicit session ID and frozen settings.
 
 ## Status mode
 
@@ -300,18 +246,16 @@ Each executor runs in its CLI's auto mode, narrowed to what implementing needs:
 
 - **codex**: `--approve-for-me` (Guardian auto-review over a workspace-write sandbox).
 - **grok**: `--permission-mode auto`.
-- **copilot**: `--allow-all-tools` narrowed by a deny-list. Every git write verb and all `gh`
-  are refused; everything the plan needs to build and test is allowed, whatever the stack.
-  The deny-list is the real gate: `--deny-tool` overrides `--allow-all-tools`, and copilot's
-  assisted-approval judge does not engage in `-p` mode (1.0.81, with and without
-  `COPILOT_ASSISTED_APPROVAL`). An allowlist is the wrong shape: its
-  patterns match the command as written, a compound command is refused when any element is
-  unlisted, and an executor legitimately writes things like `runner; status=$?; exit $status`.
+- **agy**: `--mode auto` only where supported.
+- **copilot**: `--allow-all-tools` and `--allow-all-urls` with direct deny rules for
+  common git writes and gh. This grants broad access. It cannot guarantee containment.
+  Assisted approval alone denied a scratch file creation on 1.0.123. Preserve independent
+  Git checks and never widen permissions to work around a blocked command.
 - **claude**: a general-purpose subagent in this session's permission mode (it inherits
   it). No mechanical git fence: the wrapper's prose is the gate, and `git.json.committed`
   is the check. Model and effort from the flags or `config.json`.
 
-The exact flags live in the driver scripts; edit them there. Model and effort defaults
+The exact flags live in delegate/scripts/drivers.py. Model and effort defaults
 live in `config.json`, never in this file or the drivers.
 
 ## Suggested goal

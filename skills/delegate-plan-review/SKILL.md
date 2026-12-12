@@ -1,24 +1,11 @@
 ---
 name: delegate-plan-review
-description: >-
-  Claude Code only. Send a plan to another harness for an adversarial second opinion: codex, grok or copilot
-  read-only in a background Monitor process, or a claude Plan subagent. Reviews the current
-  session's plan by default, or plan text the user pastes or points at. With --verify, every
-  claim in the review is checked against the live code by /review-findings before anything
-  reaches the plan, without asking. Trigger on "/delegate-plan-review <harness> [--model <m>]
-  [--effort <e>] [--verify] [plan]", "have codex review this plan", "send the plan to grok",
-  "get copilot to critique the plan", "second opinion on the plan from <harness>", "review the
-  plan with <harness> and only apply what holds up", and proactively right after a plan-mode
-  session when the user wants external review before executing. Do NOT use to implement a plan
-  (delegate-plan), for Claude's own final critique (final-plan-check), or to verify findings
-  you already have (review-findings).
-compatibility: >-
-  Requires Claude Code as the host; Codex, Grok, and Copilot may be delegated executors.
-  Requires jq, the Monitor tool, and the chosen CLI (codex, grok or copilot) authenticated; the
-  claude harness needs only the Agent tool. --verify delegates to the review-findings skill.
+description: Claude Code only. Use /delegate-plan-review for an independent adversarial review of a current, pasted or referenced plan by Codex, Grok, Copilot or a Claude Plan agent. With --verify, check factual claims against the repository before applying verified corrections. Use delegate-plan to implement and final-plan-check for the host's own critique.
 ---
 
 # delegate-plan-review
+
+Requires Claude Code, delegate v1, Python 3.10+ with jsonschema and jq. CLI reviews require Monitor and authenticated Codex, Grok or Copilot. Claude uses the native Plan agent. --verify uses review-findings.
 
 Resolve `<name-skill-dir>` to the absolute installed directory of the named skill before executing the commands below.
 
@@ -37,7 +24,7 @@ harness, so two reviews differ only in who wrote them.
 
 Invocation: `/delegate-plan-review codex|grok|copilot|claude [--model <m>] [--effort <e>] [--verify] [plan]`.
 
-Model and effort: the flag if given, else the harness entry in `config.json`, else the
+Model and effort: the flag if given, else workflow settings, then shared delegate settings, then the
 harness default (`null`). Never pick one here. For the claude harness, `--model` becomes the
 Agent call's `model` and `--effort` its `effort`. Claude's levels are `low`, `medium`, `high`,
 `xhigh` and `max`; if the flag or claude's `config.json` entry is anything else, stop before
@@ -48,10 +35,7 @@ launching and say so. Never drop it and go on.
 - `prompt.md`: the adversarial ask, ending in the `--- PLAN UNDER REVIEW ---` delimiter. Edit
   it here, nowhere else.
 - `config.json`: per-harness default `model` and `effort`, `null` meaning the harness default.
-- `scripts/review.sh <harness> <plan-file> <review-out> <log> [--model <m>] [--effort <e>]`:
-  the CLI drivers (codex, grok, copilot) in one script. Runs the harness read-only, writes
-  its final answer to `<review-out>` and everything else to `<log>`, and prints exactly one
-  stdout line: `REVIEW_DONE harness=<x> exit=<rc> review=<path> log=<path>`.
+- `scripts/prepare.sh` combines the shared review prompt and the verbatim plan into a private prepared request.
 
 ## Step 1: get the plan
 
@@ -66,7 +50,7 @@ Resolve the text to review, in this order:
    it."
 
 Pick a working directory (this session's scratchpad dir if it has one, else
-`mkdir -p /tmp/delegate-plan-review`) and write the plan there as `<workdir>/plan.txt` with
+`mktemp -d`) and write the plan there as `<workdir>/plan.txt` with
 the Write tool (not a heredoc: Write preserves formatting and special characters exactly).
 Also note where the plan actually lives (plan-mode draft, or a `~/.claude/plans/*.md` path):
 `--verify` needs it to know whether there is a real plan to patch, and `plan.txt` is only the
@@ -77,39 +61,17 @@ copy the reviewer reads.
 
 ## Step 2: launch
 
-**codex, grok, copilot:** one Monitor, with the real paths written out:
+Resolve both installed skill directories. From the review repository run
 
-    Monitor(
-      command: 'bash <delegate-plan-review-skill-dir>/scripts/review.sh <harness> <workdir>/plan.txt <workdir>/review.md <workdir>/<harness>.log [--model <m>] [--effort <e>]',
-      description: '<harness> reviewing the plan',
-      timeout_ms: 1800000)
+    DELEGATE_DIR=<delegate-skill-dir> bash <delegate-plan-review-skill-dir>/scripts/prepare.sh <harness> <workdir>/plan.txt [--model <m>] [--effort <e>]
 
-Pass `--model`/`--effort` only when the operator gave them; the script consults
-`config.json` itself. The 30-minute cap is generous for a bounded review. The one
-`REVIEW_DONE` line is the event the Monitor delivers, and it carries the exit code, so a
-crash can never look like success.
-
-**claude:** a Plan subagent, in the background. Its tool set has no Edit or Write, so the
-read-only fence is mechanical for file tools; a shell redirect is forbidden by the instruction
-only. Concatenate `prompt.md` and `plan.txt` into `<workdir>/prompt-full.md` first, then:
-
-    Agent(subagent_type: "Plan",
-          description: "claude reviewing the plan",
-          model: <resolved model, only when non-null>,
-          effort: <resolved effort, only when non-null>,
-          prompt: "Read <workdir>/prompt-full.md (the review ask followed by the plan) and
-                   answer it, grounded in the repository at <cwd>: read its files and git
-                   history as needed. Read only; write nothing. Reply with the review in the
-                   six-part structure the file asks for.")
-
-Its completion notification is the end signal; on it, write the reply verbatim to
-`<workdir>/review.md` with the Write tool. Prefer a model different from the one that wrote
-the plan when the operator leaves the choice open, but never choose one silently: with no
-flag and a null config, omit `model` and say the reviewer inherits the session's model.
-
-Either way, tell the user it is running and that they can keep working. With `--verify`,
-say now that the findings will be checked against the code before anything actionable is
-shown; that stops the completion from turning into a "want me to verify?" exchange later.
+Pass only supplied flags. Use the printed absolute path in
+`Skill(skill: "delegate", args: "--prepared <request.json>")`. Record the step 3
+continuation before invoking it. Tell the user the review is running and whether verification
+will follow. Wait for completion. The Claude backend uses a Plan agent. The CLIs use the shared
+read-only drivers. Do not use agy for review until it has a verified read-only policy.
+On success copy the current execution.json response_file verbatim to `<workdir>/review.md`.
+On failure report it without using any previous review.
 
 ## Step 3: surface the review
 
@@ -159,12 +121,7 @@ misread context, stale line numbers and fixes for constraints the plan already h
 
 - **One prompt, four harnesses.** A review here and a review from another harness differ
   only in who wrote it, which is the point of a second opinion.
-- **Read-only by mechanism, not by request** (verified 2026-09-04): codex `--sandbox
-  read-only`; grok `--permission-mode dontAsk` plus `--deny 'Write(*)' --deny 'Edit(*)'`
-  (dontAsk alone lets writes through; the deny rules also catch a shell redirect); copilot
-  `--no-ask-user` with only read-only git allowed; claude a Plan subagent with no Edit or
-  Write tool. Plan mode is never used for a review: it injects plan-writing framing, and its
-  read-only guarantee was never verified where the deny rules were.
+- Read-only controls live in delegate. The Plan agent has no Write or Edit tool. Its shell restrictions also depend on host permissions.
 - **Prompt via file, plan last.** Plans are long and full of special characters; the
   instructions come first and the plan last behind a delimiter, so a long plan never blurs
   where the ask ends.
