@@ -35,7 +35,7 @@ Run from the repository root, with `<dir>` a new temporary directory outside the
 - **Codex host:** request escalated permissions for this one command, with the justification that the reviewer CLI needs network access and writes its own state outside the workspace. Inside the sandbox every reviewer CLI fails. The automatic approver may refuse to send a private repository's diff to an external reviewer unless the user approved that in the request. If it refuses, stop and ask the user to approve sending the diff to the named reviewer.
 - **Copilot host:** in `-p` mode Copilot reads only files under the working directory. If this skill's references or `scripts/review.sh` can't be read, stop and tell the user to launch Copilot with `--add-dir` for the installed skills directory (and the directory its links point to). Don't improvise the workflow without them.
 - **Grok host:** the shell moves the command to the background after 15 seconds. Wait for that task's result with the tool the shell names. Never wait by sleeping or polling.
-- **All hosts:** the review takes minutes. Wait for the single `REVIEW_DONE` line. A non-zero `exit=` means stop and show the last 30 lines of the log. `No findings.` means go straight to publishing.
+- **All hosts:** the review takes minutes. Wait for the single `REVIEW_DONE` line. A non-zero `exit=` means stop and show the last 30 lines of the log. `No findings.` means skip applying findings and proceed to the pre-publication comparison.
 
 ## Apply the findings
 
@@ -47,6 +47,8 @@ Then show `git diff --stat <review-start>` and re-run the verification commands.
 - Fixes that correct a class of mistake (a fixture assumption, a missing guard, a wrong path form): search the repository for the same shape, and fix or list every other hit before re-verifying.
 - Findings the plan does not settle: do not stop here. Give each a recommendation (fix or skip, with the reason) and carry them to Publish as `Decisions needed`.
 - A fix the review applied that reverses a contract in an approved plan (a step's behavior, a verify command, the scope fence): neither commit it nor discard it. When it touches only files no other fix touches, hold those files back (`git stash push -u -m "review-to-pr-held-<branch>" -- <paths>`, then keep that entry's SHA from `git stash list --format='%H %gs'`; the stash stack is shared with other worktrees, so never a bare `git stash pop`), re-verify the tree that will be committed, make Publish step 1's commit now, then `git stash apply <sha>` and drop that entry, and carry it to Publish as `Decisions needed`. Those paths stay out of every later commit until the user answers. When it cannot be separated by file, halt here for an explicit Yes and record the new contract in the plan file, as before.
+
+Before publishing, reconcile the reviewed change with available intent as described in the skill entry point, even when there were no findings. Carry material discrepancies and evidence into Phase C.
 
 ## Publish
 

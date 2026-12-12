@@ -36,7 +36,8 @@ and print its `<exit>  <command>` table verbatim. Every row comes from the plan'
 **4. Review and publish.** Invoke `review-to-pr --level high --model opus`. The executor may be a lower-effort or non-Claude harness, so the review runs on Opus whatever the session model is. Hand it:
 - the goal line from step 1 (review-to-pr prints none of its own);
 - `bash <delegate-plan-skill-dir>/scripts/verify.sh <run-dir>` as its verification command (plus the smoke below, when the plan names a protocol), with the step 3 table as its pre-review run;
-- the section below as an extra PR body section.
+- the approved intent, protected behavior and any observed deviations for the host's post-review comparison;
+- the section below as an extra PR body section. Use it for downstream reporting in open-pr rather than repeating the impact elsewhere.
 
 When `result.json.notes` records `simplify: ran`, tell review-to-pr the cleanup already ran so it commits without another simplify pass. Otherwise, including missing notes or `result.json`, run `/simplify` here first, then re-verify and pass that same cleanup instruction to review-to-pr. review-to-pr then runs the review in a fresh-context Opus subagent, re-verifies, and opens the PR. It halts on a red table, a draft PR whose body lists Decisions needed, or a contract-reversing fix it cannot separate by file. When the operator accepts a contract change, edit the plan file to record it. The PR body section:
 

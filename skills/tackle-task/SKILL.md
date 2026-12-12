@@ -29,6 +29,8 @@ Scale the investigation to the blast radius:
 4. Inspect relevant history when the task may be stale.
 5. Probe live behavior when a load-bearing claim cannot be settled from code.
 
+Separate the intended outcome from the proposed mechanism. Trace material effects downstream to actual consumers, including shared paths the issue didn't mention. Identify what must stay unchanged and the most consequential plausible regression to check.
+
 Use rg for repository search and read the actual files on disk. Label recalled facts as unverified. Absence in a searched tree is not proof of absence in deployments or live systems.
 
 ## Choose the premise verdict
@@ -49,11 +51,15 @@ Use Nothing to do only after a strong falsification attempt. Never base it solel
 
 ## Output
 
+Keep intent and impact proportional: inline a local effect, expand only where consequences differ by consumer. Distinguish evidence from predictions and material unknowns. For work you recommend shipping, include the regression check in the verification plan when relevant. Keep the Nothing to do exception above.
+
 Use this structure:
 
     ## Verdict: <verdict>
+    **Intent:** <outcome, not the edit>
     ## Evidence
     - <path:symbol or command> -> <what it established> [read code | probed live | unverified]
+    **Impact:** <who sees what change and what stays unchanged>
     ## Trade-offs
     **Pros:** <specific value>
     **Cons:** <specific cost or risk>

@@ -41,7 +41,7 @@ Do not call `ExitPlanMode`, and do not nudge toward exiting. Deliver the critiqu
 
 Always:
 - **Worth it**: what do we gain and what do we lose? Name the concrete gain, the concrete cost (files, hooks, maintenance surface), and the honest net.
-- **Who is affected**: which users, callers or deployments see a change, and what each one sees before and after.
+- **Who is affected**: which users, callers or deployments see a change, and what each one sees before and after. Could every step pass while violating the intent for another consumer? Challenge the most consequential plausible regression against the plan's checks, citing the shared path or other evidence.
 - **Where it lives**: the project's own boundary, as its instructions define it (for example library versus application). A plan that does not say is missing a decision.
 
 Declared lenses: (**Declared sections.** A project or a user can declare `## Planning lenses`. Look for the heading in the instruction files loaded for this session, at user level and at project level (`CLAUDE.md`, `AGENTS.md`), and in any file one of them points to for that heading; read a pointed-to file before using it. When a section is declared nowhere, say so in one line and continue.) Answer every declared lens the same way as the three above.

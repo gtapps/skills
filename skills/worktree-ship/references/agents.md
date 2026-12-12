@@ -39,7 +39,7 @@ Never edit files in the originating checkout after entering the worktree. Do not
 
 ## Publish
 
-1. Read and follow <review-to-pr-skill-dir>/SKILL.md from inside the worktree, passing through `--reviewer`, `--model` and `--level` when the user gave them, and the verification run above. It commits, has a separate reviewer CLI review the change, applies the confirmed findings, re-verifies, runs the publishing gates, and opens the PR. When it stops for the user (red verification, unsettled findings, a plan-contract question), this skill stops with it.
+1. Read and follow <review-to-pr-skill-dir>/SKILL.md from inside the worktree, passing through `--reviewer`, `--model` and `--level` when the user gave them, and the verification run above. Pass the approved intent, protected behavior and any observed deviations with the verification evidence to the host session, not the independent reviewer. It commits, has a separate reviewer CLI review the change, applies the confirmed findings, re-verifies, runs the publishing gates, and opens the PR. When it stops for the user (red verification, unsettled findings, a plan-contract question), this skill stops with it.
 2. Read and follow <delta-diagrams-skill-dir>/SKILL.md to render one end-to-end behavioral before/after.
 3. Report:
    - PR URL, title, and base branch.
