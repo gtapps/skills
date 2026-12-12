@@ -1,6 +1,6 @@
 ---
 name: delegate-ship
-description: Claude Code only. Take an approved contract-level plan through delegate-plan (executor codex, grok, agy, copilot or a claude subagent), independent re-verification, code-review --fix, commit, a PR with a blast-radius section, and hand-off to a babysit loop, in one move. Trigger on "/delegate-ship", "delegate and ship", "grok implements then PR it", "have codex build the plan and open the PR", "have a claude subagent build it and PR it". Do NOT use for planning (plan-pipeline), for this session implementing the plan itself (worktree-ship), or for a PR from work already committed (open-pr).
+description: Claude Code only. Take an approved contract-level plan through delegate-plan (executor codex, grok, agy, copilot or a claude subagent), independent re-verification, code-review --fix, commit, and a PR with a blast-radius section, in one move. Trigger on "/delegate-ship", "delegate and ship", "grok implements then PR it", "have codex build the plan and open the PR", "have a claude subagent build it and PR it". Do NOT use for planning (plan-pipeline), for this session implementing the plan itself (worktree-ship), or for a PR from work already committed (open-pr).
 ---
 
 # delegate-ship
@@ -50,7 +50,7 @@ The executor's name and model come from the run's `freeze.json` (`executor`, `mo
 
 If the plan names an external protocol (a wire format, an MCP or HTTP contract, a channel bridge), add one real-client smoke against the worktree build to the verification commands you hand review-to-pr, and have review-to-pr paste its command and output into the PR body. No protocol named: skip the smoke, do not invent one.
 
-**5. Report and stop.** Print the PR URL. open-pr already prints `/loop 15m /babysit-prs` and the drain-review-queue goal; pass them through as printed, do not restate them. Copilot and CI comments are the babysit loop's job, not this session's.
+**5. Report and stop.** Print the PR URL. open-pr already prints the drain-review-queue goal; pass it through as printed, do not restate it. Copilot and CI comments are that goal's job, not this session's.
 
 ## Rules
 

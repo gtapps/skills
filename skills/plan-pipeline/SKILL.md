@@ -50,6 +50,8 @@ At either review checkpoint, accept a harness alone or with optional flags in th
 Run `final-plan-check` in a fresh context, so it reads the plan the way an executor will: from the file alone. Make one Agent call and wait for its completion notification:
 
     Agent(subagent_type: "general-purpose",
+          model: "fable",
+          effort: "high",
           description: "final-plan-check on <plan file name>",
           prompt: "Your cwd is <repo root>. Invoke the final-plan-check skill with the Skill tool
                    on the plan at <absolute plan path>. That file is your only source for the ask
