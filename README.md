@@ -44,7 +44,7 @@ For example:
 - `plan-implementation` does not plan. It turns settled decisions into the `## Steps`, `## Closing verification` and `## Live gates` blocks, checked by `lint_plan.sh`, that `delegate-ship` runs, so use it whenever a fresh context or another executor implements.
 - `plan-pipeline` runs grilling, grounding, optional design review, `plan-implementation` when needed, optional handoff review, and the final check with one approval. Plan mode is optional. Both external reviews use `delegate-plan-review --verify`; include optional `--model` and `--effort` flags with the harness in your answer at either review checkpoint.
 - `delegate-ship` prints a `/goal` line; paste it so the session keeps going until the PR is open. If it stops to ask you, the goal ends; answer and paste the reprinted line.
-- Executors are `grok`, `codex`, `copilot`, or `claude`. `/delegate-plan status` checks a running delegation. `/delegate-plan` alone stops at verified, uncommitted changes; `/worktree-ship` has the current session implement instead. Personal defaults (model, effort, `max_resumes`) go in `~/.config/delegate-plan/config.json`.
+- Plan executors are `agy` (where auto is available), `grok`, `codex`, `copilot`, or `claude`. `/delegate-plan status` checks a running delegation. `/delegate-plan` alone stops at verified, uncommitted changes; `/worktree-ship` has the current session implement instead. Personal defaults (model, effort, `max_resumes`) go in `~/.config/delegate-plan/config.json`.
 - `review-to-pr` runs `/code-review --fix` in a subagent with no session history, so there's no `/clear` and no second session. `--model <m>` picks the reviewer's model (default: the session's) and `--level` the review level (default `high`).
 - `/worktree-ship` ends with `review-to-pr`; `/worktree-ship --no-worktree` implements in the current checkout instead of a worktree.
 - In Codex, Grok CLI, and Copilot CLI, the review runs read-only in a separate CLI process: the host's own CLI by default, or another with `--reviewer claude|codex|grok|copilot`. The host checks each finding and applies the confirmed ones through `review-findings`.
@@ -58,7 +58,7 @@ Already have the changes? Use `/commit`, `/commit-push`, `/commit-open-pr`, or `
 
 Invoke skills as `/name` in Claude Code and Copilot CLI, or `$name` in Codex and Grok CLI.
 
-- **Claude Code only:** `plan-pipeline`, `delegate-plan`, `delegate-plan-review`, `delegate-ship`. They can delegate to Codex, Grok, Copilot, or a Claude subagent.
+- **Claude Code only:** `delegate`, `plan-pipeline`, `delegate-plan`, `delegate-plan-review`, `delegate-ship`. Targets include Codex, Grok, Copilot, Antigravity and Claude. See the capability notes for workflow restrictions.
 - **Separate instructions per host:** `worktree-ship`, `review-to-pr`, `plan-to-artifact`, `task-report`, `probe`, `wrap`.
 - Other skills share instructions but depend on the host's tools. The installer does not enforce these limits.
 
@@ -86,6 +86,7 @@ Put a heading in your user instructions for rules you want everywhere, in a proj
 | [plan-pipeline](skills/plan-pipeline/SKILL.md) | Runs the whole planning chain, ending in one approval; plan mode is optional |
 | [plan-implementation](skills/plan-implementation/SKILL.md) | Turns settled decisions into an executor-ready plan |
 | [final-plan-check](skills/final-plan-check/SKILL.md) | Critiques a plan against the code, scope, and complexity |
+| [delegate](skills/delegate/SKILL.md) | Ask one or more local harnesses, compare answers and resume named sessions |
 | [delegate-plan-review](skills/delegate-plan-review/SKILL.md) | Gets a second opinion from another harness; `--verify` checks it first |
 | [review-findings](skills/review-findings/SKILL.md) | Verifies review findings against the code; fixes only on request |
 | [plan-to-artifact](skills/plan-to-artifact/SKILL.md) | Renders a plan and its review trail as a page |
@@ -123,6 +124,10 @@ Put a heading in your user instructions for rules you want everywhere, in a proj
 | [canvas-design](skills/canvas-design/SKILL.md) | Static PNG or PDF posters and artwork |
 | [algorithmic-art](skills/algorithmic-art/SKILL.md) | p5.js generative art with an interactive viewer |
 
+`delegate-plan` and `delegate-plan-review` require `delegate` v1. Install them together. The shared runner targets Linux, macOS (Apple Silicon and Intel) and WSL2 Ubuntu with Python 3.10+ and `jsonschema`. Plan workflows use Git, jq and Bash 3.2+. See [installation and platform coverage](skills/delegate/references/platforms.md) for macOS setup, WSL2 filesystem guidance and the limits of offline CI. Live CLI probes cover Linux only. Run `/delegate doctor` to check availability. Existing legacy runs retain their logs and IDs. Finish active plan runs before upgrading.
+
+Try `/delegate codex,grok Compare these two approaches`, `/delegate claude --name caching Research cache invalidation`, then `/delegate --resume caching What changes across regions?`. General delegation supports Antigravity with explicit native permissions or supported auto mode. [Capability notes](skills/delegate/references/capabilities.md) cover restrictions.
+
 **Dependencies:** `worktree-ship` (every host) and `delegate-ship` call `review-to-pr`, which calls `commit` and `open-pr`, plus `code-review` in Claude Code, or `review-findings` and a reviewer CLI on the other hosts. `commit-open-pr` calls `commit` and `open-pr`. `delta-diagrams` uses `artifact-design` for HTML pages; inline diagrams need no companion skill. Some skills need skills from outside this repo: `grilling` for `plan-pipeline`, `code-review` for `delegate-ship` and `review-to-pr`, and `babysit-prs` for PR follow-up.
 
 <details>
@@ -130,7 +135,7 @@ Put a heading in your user instructions for rules you want everywhere, in a proj
 
 ```bash
 npx skills add . --agent claude-code --global --skill \
-  tackle-task delegate-plan delegate-plan-review delegate-ship \
+  tackle-task delegate delegate-plan delegate-plan-review delegate-ship \
   plan-pipeline plan-to-artifact probe task-report worktree-ship review-to-pr wrap \
   plan-implementation commit-open-pr commit commit-push open-pr \
   final-plan-check review-findings

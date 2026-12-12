@@ -1,7 +1,7 @@
 ---
 name: plan-pipeline
 description: Claude Code only. Run the whole planning chain for a triaged issue or proposal (grilling, anchor grounding, optional design review, optional plan-implementation, optional handoff review, final-plan-check) and end with one operator approval. External reviews use delegate-plan-review --verify. Trigger on "/plan-pipeline", "plan this properly", "take it through the plan chain", "full plan pass". Plan mode is optional. Do NOT use to critique an existing plan (final-plan-check), to verify reviewer findings (review-findings), or to execute a plan (delegate-ship, worktree-ship).
-compatibility: Requires Claude Code as the host; Codex, Grok, and Copilot may be delegated executors.
+compatibility: Requires Claude Code. Optional reviews use delegate-plan-review and delegate v1 on Linux, macOS or WSL2 Ubuntu. See delegate for validation limits.
 ---
 
 # plan-pipeline
@@ -50,6 +50,8 @@ At either review checkpoint, accept a harness alone or with optional flags in th
 Run `final-plan-check` in a fresh context, so it reads the plan the way an executor will: from the file alone. Make one Agent call and wait for its completion notification:
 
     Agent(subagent_type: "general-purpose",
+          model: "fable",
+          effort: "high",
           description: "final-plan-check on <plan file name>",
           prompt: "Your cwd is <repo root>. Invoke the final-plan-check skill with the Skill tool
                    on the plan at <absolute plan path>. That file is your only source for the ask

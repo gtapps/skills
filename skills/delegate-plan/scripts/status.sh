@@ -31,7 +31,6 @@ BRANCH=$(jq -r .branch "$RUN/freeze.json")
 WT=$(jq -r .worktree "$RUN/freeze.json")
 RESUMES=$(jq -r '.resumes // 0' "$RUN/freeze.json")
 LOG="$RUN/executor.log"
-now=$(date +%s)
 fmt() { printf '%dm%02ds' $(( $1 / 60 )) $(( $1 % 60 )); }
 
 # Phase from the files, in the driver's own order: git.json is written last, so its
@@ -44,20 +43,22 @@ if [ -f "$RUN/git.json" ]; then
   else
     PHASE="finished   (no result.json)"
   fi
+elif [ -f "$RUN/execution.json" ]; then
+  PHASE=$(jq -r .status "$RUN/execution.json")
 elif pgrep -f "run_${EXEC}\.sh ${RUN}" >/dev/null 2>&1; then
   PHASE="running"
 elif [ "$EXEC" = claude ]; then
   # A subagent leaves no driver process and no executor.log; the host's completion
-  # notification is the only end signal, and finish_claude.sh writes git.json then.
+  # notification is the only end signal, and evidence.sh writes git.json then.
   PHASE="running (subagent, no executor log)"
 else
   PHASE="driver gone, no git.json (killed or crashed)"
 fi
 
-started=$(stat -c %Y "$RUN/prompt.md" 2>/dev/null || echo "$now")
-logm=$(stat -c %Y "$LOG" 2>/dev/null || echo "$now")
-ELAPSED=$(fmt $(( now - started )))
-IDLE=$(fmt $(( now - logm )))
+ages=$(python3 "$(dirname "$0")/portable.py" ages "$RUN") || exit 2
+read -r elapsed idle <<< "$ages"
+ELAPSED=$(fmt "$elapsed")
+IDLE=$(fmt "$idle")
 
 # Last thing the executor said or ran, from the tail of the log. fromjson? drops the
 # non-JSON lines codex mixes into its stream (tracing output).

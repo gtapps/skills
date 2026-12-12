@@ -1,0 +1,18 @@
+{
+  "type":"object",
+  "required":["version","turn","status","exit_code","log_file","duration_seconds","harness"],
+  "properties":{
+    "version":{"const":1},
+    "turn":{"type":"integer","minimum":1},
+    "harness":{"enum":["codex","grok","copilot","agy","claude"]},
+    "status":{"enum":["completed","failed"]},
+    "exit_code":{"type":"integer"},
+    "log_file":{"type":"string"},
+    "response_file":{"type":"string"},
+    "session_id":{"type":"string"},
+    "duration_seconds":{"type":"number"}
+  },
+  "if":{"properties":{"status":{"const":"completed"}}},
+  "then":{"required":["response_file"],"properties":{"exit_code":{"const":0}}},
+  "else":{"not":{"required":["response_file"]},"properties":{"exit_code":{"minimum":1}}}
+}

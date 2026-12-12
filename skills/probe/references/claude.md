@@ -7,9 +7,9 @@ description: "Consult shared Claude Code probe results or empirically answer a h
 
 **One send, one wait, one read.** The transcript streams to a file the instant the session starts; you never poll the pane. A correct probe is ≤ ~8 tool calls per arm end to end; a send-keys/sleep/capture-pane loop is the failure this protocol exists to prevent.
 
-## Why tmux, not headless
+## Session mode
 
-`claude -p` (headless / print mode) is **banned** for probes in this setup — it does not exercise the real interactive harness the operator is asking about, and it's on a deprecation path here. Always drive a genuine interactive session in tmux.
+Run the arm in the mode the question is about. Interactive behavior needs an interactive session in tmux, following the steps below. Headless behavior, meaning what a `claude -p` run does, needs `claude -p` itself: run it directly with `--output-format stream-json --verbose` and read the init block, tool results and usage from that output.
 
 ## Autonomy
 
@@ -108,7 +108,6 @@ When launching a probe, print this line before any setup so the operator can pas
 
 ## Banned
 
-- `claude -p` / headless / print mode — always a real tmux session.
 - Any `sleep`-then-poll loop. Waiting is done with `Monitor` (or the single `tail -F | grep -m1` fallback), never repeated polling.
 - Repeated `capture-pane` — allowed exactly once, and only as the post-mortem after a timeout.
 - More than one wait per phase (one readiness wait, one completion wait).

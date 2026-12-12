@@ -1,0 +1,24 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["version","harness","cwd","prompt_file","permissions","run_dir","backend"],
+  "properties": {
+    "version":{"const":1},
+    "harness":{"enum":["codex","grok","copilot","agy","claude"]},
+    "backend":{"enum":["cli","agent"]},
+    "permissions":{"enum":["chat","read-only","auto","native"]},
+    "model":{"$ref":"#/definitions/option"},
+    "effort":{"$ref":"#/definitions/option"},
+    "cwd":{"$ref":"#/definitions/path"},
+    "run_dir":{"$ref":"#/definitions/path"},
+    "prompt_file":{"$ref":"#/definitions/path"},
+    "output_schema":{"$ref":"#/definitions/path"},
+    "name":{"type":"string","pattern":"^[a-zA-Z0-9._-]+$"},
+    "raw":{"type":"boolean"},
+    "web":{"type":"boolean"},
+    "attachments":{"type":"array","items":{"$ref":"#/definitions/path"}}
+  },
+  "definitions":{
+    "path":{"type":"string","pattern":"^/[^\\n\\r]*$"},
+    "option":{"type":["string","null"],"pattern":"^[a-zA-Z0-9][a-zA-Z0-9_./:+-]*$"}
+  }
+}
