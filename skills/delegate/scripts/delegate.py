@@ -17,7 +17,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from drivers import HARNESSES, agy_auto_available, answer, command, session_id
+from drivers import HARNESSES, answer, command, session_id
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = Path.home() / ".claude/delegate-runs"
@@ -126,18 +126,46 @@ def prepare(a):
     print(request)
 
 
-def remember(run, sid):
+def validate_id(sid):
     if not isinstance(sid, str) or not re.fullmatch(
         r"[a-zA-Z0-9][a-zA-Z0-9_.:-]*", sid
     ):
         raise ValueError("invalid native session id")
+
+
+def remember(run, sid):
+    validate_id(sid)
     path = run / "session.txt"
-    if path.exists() and path.read_text().strip() != sid:
-        raise ValueError("unexpected session change")
-    write(path, sid + "\n")
+    if path.exists():
+        if path.read_text().strip() != sid:
+            raise ValueError("unexpected session change")
+    else:
+        write(path, sid + "\n")
 
 
-def execute(req, turn, sid):
+def check_auto(stderr):
+    if re.search(
+        r"auto.{0,50}(unavailable|not available|disabled|not supported)|continuing in the default mode",
+        stderr.read_text(),
+        re.IGNORECASE,
+    ):
+        raise ValueError("CLI reported auto mode unavailable")
+
+
+def frames(events, exited):
+    while line := events.readline():
+        if not exited and not line.endswith(b"\n"):
+            events.seek(-len(line), os.SEEK_CUR)
+            break
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict):
+            yield event
+
+
+def execute(req, turn, sid, lock):
     h = req["harness"]
     run = turn.parents[1]
     prompt = turn / "prompt.md"
@@ -149,37 +177,46 @@ def execute(req, turn, sid):
     if h == "copilot" and req["permissions"] == "read-only":
         env.pop("COPILOT_ALLOW_ALL", None)
         env.pop("COPILOT_ASSISTED_APPROVAL", None)
-    with prompt.open() as inp, log.open("w") as stdout, err.open("w") as stderr:
+    handshake = h == "agy" and req["permissions"] == "auto"
+    with prompt.open("rb") as inp, log.open("w") as stdout, err.open("w") as stderr:
+        stdin = inp if h in ("codex", "claude", "copilot") else subprocess.DEVNULL
         child = subprocess.Popen(
             args,
             cwd=req["cwd"],
             env=env,
             start_new_session=True,
-            stdin=inp if h in ("codex", "claude", "copilot") else subprocess.DEVNULL,
+            stdin=subprocess.PIPE if handshake else stdin,
+            # Keep the lease if the supervisor is killed before the executor exits.
+            pass_fds=(lock.fileno(),),
             stdout=stdout,
             stderr=stderr,
         )
         try:
             if "--session-id" in args:
                 remember(run, args[args.index("--session-id") + 1])
+            observed = None
             stalled = False
             with log.open("rb") as events:
                 while True:
                     exited = child.poll() is not None
-                    if not sid:
-                        for line in iter(events.readline, b""):
-                            if not line.endswith(b"\n"):
-                                events.seek(events.tell() - len(line))
-                                break
-                            try:
-                                e = json.loads(line)
-                            except ValueError:
-                                continue
-                            if isinstance(e, dict):
-                                sid = session_id(h, e)
-                                if sid:
-                                    remember(run, sid)
-                                    break
+                    for event in frames(events, exited):
+                        reported = session_id(h, event)
+                        if reported and reported != observed:
+                            remember(run, reported)
+                            observed = reported
+                        if handshake and event.get("event") == "init":
+                            # AGY reports a downgrade on stderr before init. Only AGY
+                            # itself runs under the right application security profile.
+                            check_auto(err)
+                            if not reported:
+                                raise ValueError("missing AGY conversation ID")
+                            message = {
+                                "event": "user",
+                                "message": {"content": inp.read().decode()},
+                            }
+                            child.stdin.write((json.dumps(message) + "\n").encode())
+                            child.stdin.close()
+                            handshake = False
                     if exited:
                         break
                     age = int(
@@ -200,18 +237,18 @@ def execute(req, turn, sid):
                 except subprocess.TimeoutExpired:
                     os.killpg(child.pid, signal.SIGKILL)
                     child.wait()
+            if child.stdin:
+                child.stdin.close()
     if child.returncode:
         raise subprocess.CalledProcessError(child.returncode, h)
-    if req["permissions"] == "auto" and re.search(
-        r"auto.{0,50}(unavailable|not available|disabled|not supported)|continuing in the default mode",
-        err.read_text(),
-        re.IGNORECASE,
-    ):
-        raise ValueError("CLI reported auto mode unavailable")
+    if req["permissions"] == "auto":
+        check_auto(err)
+    if handshake or (sid and not observed):
+        raise ValueError("CLI did not confirm the requested session")
     return answer(h, log, out, req.get("output_schema"), req["permissions"])
 
 
-def begin(run, req, follow):
+def begin(run, req, follow, expected_turn):
     state = run / "execution.json"
     old = load(state) if state.exists() else {}
     if old.get("status") == "running":
@@ -220,12 +257,19 @@ def begin(run, req, follow):
         raise ValueError("supply a follow-up only for an existing run")
     sid = (run / "session.txt").read_text().strip() if follow else None
     if follow:
-        remember(run, sid)
+        validate_id(sid)
+        if old.get("session_id", sid) != sid:
+            raise ValueError("saved session differs from last turn")
     prompt = (follow or Path(req["prompt_file"])).read_bytes().decode()
     if not prompt.strip():
         raise ValueError("empty prompt")
     n = old.get("turn", 0) + 1
+    if expected_turn is not None and n != expected_turn:
+        raise ValueError("unexpected turn, inspect the current run")
     turn = run / "turns" / f"{n:03}"
+    if turn.exists():
+        # A kill before publishing the running marker cannot have launched a child.
+        turn.rename(turn.with_name(f"{turn.name}.incomplete-{time.time_ns()}"))
     turn.mkdir(parents=True)
     write(turn / "prompt.md", prompt)
     if not follow:
@@ -248,10 +292,38 @@ def begin(run, req, follow):
         "turn": n,
         "started": time.time(),
         "status": "running",
+        "leased": req["backend"] == "cli",
         "log_file": str(turn / "executor.log"),
     }
     write(state, meta)
     return turn, meta, sid
+
+
+def recover(run, expected_turn):
+    req = load(run / "delegate.json")
+    meta = load(run / "execution.json")
+    if (
+        req["backend"] != "cli"
+        or meta["status"] != "running"
+        or meta["turn"] != expected_turn
+        or not meta.get("leased")
+    ):
+        raise ValueError("no matching abandoned CLI turn")
+    turn = run / "turns" / f"{expected_turn:03}"
+    saved = turn / "execution.json"
+    if saved.exists():
+        meta = load(saved)
+    else:
+        meta.update(
+            status="failed",
+            exit_code=137,
+            error="abandoned executor",
+            duration_seconds=max(0, time.time() - meta["started"]),
+        )
+        write(saved, meta)
+    write(run / "execution.json", meta)
+    print(run / "execution.json")
+    return 0
 
 
 def dispatch(a):
@@ -261,6 +333,8 @@ def dispatch(a):
         raise ValueError("expected <run>/request.json")
     with (run / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if a.recover:
+            return recover(run, a.turn)
         finishing_agent = bool(a.reply or a.failed)
         resume = bool(a.follow) or finishing_agent
         req = load(run / "delegate.json" if resume else request)
@@ -274,7 +348,7 @@ def dispatch(a):
                 raise ValueError("no matching pending agent turn")
             turn = Path(meta["log_file"]).parent
         else:
-            turn, meta, sid = begin(run, req, a.follow)
+            turn, meta, sid = begin(run, req, a.follow, a.turn)
             if agent:
                 print(
                     json.dumps(
@@ -295,7 +369,7 @@ def dispatch(a):
                 remember(run, a.agent_id)
                 response = a.reply.read_text()
             else:
-                response = execute(req, turn, sid)
+                response = execute(req, turn, sid, lock)
             if not response.strip():
                 raise ValueError("empty response")
             write(turn / "raw.md", response)
@@ -356,6 +430,7 @@ def main():
     group = p.add_mutually_exclusive_group()
     group.add_argument("--follow", type=Path)
     group.add_argument("--reply", type=Path)
+    group.add_argument("--recover", action="store_true")
     group.add_argument("--failed", action="store_true")
     p.add_argument("--turn", type=int)
     p.add_argument("--agent-id")
@@ -370,9 +445,7 @@ def main():
     elif a.action == "doctor":
         import importlib.util
 
-        print(
-            "agy auto namespace check:", "passed" if agy_auto_available() else "blocked"
-        )
+        print("agy auto: verified at launch via CLI handshake")
         print("jsonschema:", bool(importlib.util.find_spec("jsonschema")))
         for h in HARNESSES:
             path = shutil.which(h)

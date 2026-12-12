@@ -28,12 +28,25 @@ def event(**kw):
     print(json.dumps(kw), flush=True)
 if h == "grok":
     text = Path(option("--prompt-file")).read_text()
+elif h=="agy" and "--input-format" in a:
+    if os.getenv("DOWNGRADE"):
+        print("warning: --mode auto is not available",file=sys.stderr,flush=True)
+    event(event="init",conversation_id="conversation")
+    text=json.loads(sys.stdin.readline())["message"]["content"]
 elif h=="agy":
     text = next(x.split("=",1)[1] for x in a if x.startswith("--print="))
 else:
     text = sys.stdin.read()
 Path(os.environ["HOME"], h+".argv").write_text(json.dumps(a))
-event(type="system",thread_id="thread",session_id="session",conversation_id="conversation")
+if text != "no-id":
+    thread = option("resume") if "resume" in a else "thread"
+    if text=="changed":
+        thread="wrong"
+    event(type="system",thread_id=thread,session_id="session",conversation_id="conversation")
+if text == "orphan":
+    Path("child").write_text(str(os.getpid()))
+    while not Path("release").exists():
+        time.sleep(.05)
 if text == "interrupt":
     time.sleep(20)
 if text == "auth":
@@ -58,6 +71,7 @@ elif h=="agy":
     event(event="result",result=dict(response=text,status="SUCCESS"))
 elif h=="copilot":
     event(type="assistant.message",data=dict(content=text))
+    event(type="result",sessionId=option("--session-id") if "--session-id" in a else next(x.split("=",1)[1] for x in a if x.startswith("--resume=")))
 elif h=="grok" and "--json-schema" in a:
     event(type="result",structured_output=json.loads(text))
 else:
@@ -183,6 +197,55 @@ class Suite(unittest.TestCase):
             p.send_signal(signal.SIGTERM)
             stdout, _ = p.communicate(timeout=6)
             self.assertIn(b"exit=143", stdout)
+
+    def test_orphan_recovery_requires_child_exit(self):
+        self.prompt.write_text("orphan")
+        req = self.prepare()
+        recover = [*EXE, "run", req, "--recover", "--turn", "1"]
+        with subprocess.Popen([*EXE, "run", req], cwd=self.cwd, env=self.env) as proc:
+            try:
+                for _ in range(120):
+                    if (req.parent / "session.txt").exists():
+                        break
+                    time.sleep(0.05)
+                self.assertTrue((self.cwd / "child").exists())
+                proc.kill()
+                proc.wait(timeout=3)
+                self.call(*recover, fail=True)
+            finally:
+                (self.cwd / "release").touch()
+        self.call(*recover[:-1], "2", fail=True)
+        self.call(*recover)
+        self.call(*recover, fail=True)
+        self.assertEqual(
+            json.loads((req.parent / "execution.json").read_text())["exit_code"], 137
+        )
+        self.prompt.write_text("continued")
+        self.call(*EXE, "run", req, "--follow", self.prompt)
+
+    def test_resume_rejects_mismatched_or_missing_id(self):
+        req = self.prepare()
+        self.call(*EXE, "run", req)
+        for text in ("changed", "no-id"):
+            self.prompt.write_text(text)
+            self.call(*EXE, "run", req, "--follow", self.prompt, fail=True)
+            self.assertEqual((req.parent / "session.txt").read_text().strip(), "thread")
+            self.assertNotIn(
+                "response_file", json.loads((req.parent / "execution.json").read_text())
+            )
+
+    def test_agy_startup_guard(self):
+        req = self.prepare("agy", "--permissions", "auto")
+        self.env["DOWNGRADE"] = "1"
+        self.call(*EXE, "run", req, fail=True)
+        self.assertFalse((self.root / "agy.argv").exists())
+        del self.env["DOWNGRADE"]
+        req = self.prepare("agy", "--permissions", "auto")
+        self.call(*EXE, "run", req)
+        self.assertEqual(
+            (req.parent / "turns/001/response.md").read_text(), self.prompt.read_text()
+        )
+        self.assertNotIn(self.prompt.read_text(), (self.root / "agy.argv").read_text())
 
     def test_workflow_config(self):
         config = self.root / ".config/delegate"
@@ -337,9 +400,27 @@ class Suite(unittest.TestCase):
             self.assertIn("0  test", self.call("bash", P / "verify.sh", run))
             self.assertIn("finished", self.call("bash", P / "status.sh", run))
             self.call("bash", P / "resume.sh", run, "broken")
+            follow = (run / "follow.md").read_text()
+            self.assertEqual(self.call("bash", P / "resume.sh", run, "broken"), "2")
+            self.call("bash", P / "resume.sh", run, "wrong", fail=True)
+            self.assertEqual((run / "follow.md").read_text(), follow)
+            self.assertTrue((run / "turns/001/git.json").exists())
+            self.assertEqual(
+                json.loads((run / "freeze.json").read_text())["resumes"], 1
+            )
             self.call(*EXE, "run", req, "--follow", run / "follow.md", fail=True)
             self.call("bash", P / "evidence.sh", run)
             self.assertFalse((run / "result.json").exists())
+            self.call(
+                *EXE,
+                "run",
+                req,
+                "--follow",
+                run / "follow.md",
+                "--turn",
+                "2",
+                fail=True,
+            )
             self.call("bash", P / "resume.sh", run, "continue")
             self.call(*EXE, "run", req, "--follow", run / "follow.md")
             self.call("bash", P / "resume.sh", run, fail=True)

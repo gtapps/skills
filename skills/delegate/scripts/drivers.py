@@ -1,23 +1,10 @@
 """CLI adapters. Never interpret prompt text as shell syntax."""
 
 import json
-import subprocess
 import uuid
 from pathlib import Path
 
 HARNESSES = ("codex", "grok", "copilot", "agy", "claude")
-
-
-def agy_auto_available():
-    restricted = Path("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
-    if restricted.exists() and restricted.read_text().strip() == "1":
-        return (
-            subprocess.run(
-                ["unshare", "-Ur", "true"], check=False, capture_output=True
-            ).returncode
-            == 0
-        )
-    return True
 
 
 def command(req, prompt, sid, output):
@@ -149,9 +136,7 @@ def command(req, prompt, sid, output):
         # Piped stdin avoids argv size and visibility limits.
     elif h == "agy":
         if auto:
-            if not agy_auto_available():
-                raise ValueError("agy auto unavailable: user namespaces restricted")
-            args += ["--mode", "auto"]
+            args += ["--mode", "auto", "--input-format", "stream-json"]
         if sid:
             args += ["--conversation", sid]
         if req.get("raw"):
@@ -159,7 +144,7 @@ def command(req, prompt, sid, output):
         args += [
             "--output-format",
             "stream-json",
-            "--print=" + prompt.read_bytes().decode(),
+            "--print=" if auto else "--print=" + prompt.read_bytes().decode(),
         ]
     else:
         args += ["-p", "--output-format", "stream-json", "--verbose"]
@@ -190,9 +175,13 @@ def session_id(h, event):
     if h == "codex":
         return event.get("thread_id")
     if h == "agy":
-        return event.get("conversation_id")
+        return event.get("conversation_id") or event.get("result", {}).get(
+            "conversation_id"
+        )
     if h == "copilot":
-        return event.get("sessionId") or event.get("data", {}).get("sessionId")
+        if event.get("type") == "session.start":
+            return event["data"].get("sessionId")
+        return event.get("sessionId") if event.get("type") == "result" else None
     return event.get("session_id")
 
 

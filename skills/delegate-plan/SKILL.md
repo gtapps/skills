@@ -69,7 +69,7 @@ the branch slug.
 
 ## Procedure
 
-**1. Resolve the plan.** Check that delegate v1 is installed and callable before creating a worktree. For agy check auto availability first. Restricted user namespaces can prevent auto mode. Never fall back to native. Print the Suggested goal line (section below) before resolving
+**1. Resolve the plan.** Check that delegate v1 is installed and callable before creating a worktree. For agy the runner checks auto mode at startup. Never fall back to native. Print the Suggested goal line (section below) before resolving
 the plan. The path argument if given, otherwise this session's plan file; if
 several exist under `~/.claude/plans/`, the one this session wrote, else the newest by
 mtime, and say which. It must contain a `## Steps` section; if it doesn't, stop and
@@ -110,7 +110,7 @@ executor's own cleanup skill, then `plan.md`) and prints the run dir path: note 
 here `plan.md` is the contract, not the source file. On any setup error stop and report the diagnostic.
 
 **5. Execute.** Invoke `Skill(skill: "delegate", args: "--prepared <run-dir>/request.json")` inline.
-Record this run and the step 6 continuation first. For a resume append `--follow <run-dir>/follow.md`.
+Record this run and the step 6 continuation first. For a resume append `--follow <run-dir>/follow.md --turn <reserved-turn>`.
 The delegate skill runs one Monitor per CLI and handles stalls. Claude uses an inherited-permission
 background general-purpose agent. It has no Monitor cap, stall events or cross-host resume.
 Notify the operator. Wait for DELEGATE_DONE or terminal failure. Never treat launch as completion.
@@ -218,7 +218,11 @@ as a substitute. For Claude require the same live agent in this host session.
 
     bash <delegate-plan-skill-dir>/scripts/resume.sh <run-dir> [instruction]
 
-If this fails, stop. Otherwise repeat step 5 with --follow, then step 6. Only the plan
+Use the printed turn number in step 5. If interrupted before launch, repeat the same
+reservation with the same instruction. It reuses the pending slot. A different pending
+instruction, a failed reservation or a stale turn number requires inspecting the run first.
+If the Monitor died and the CLI turn remains running, use delegate’s explicit recovery
+procedure before reserving another turn. Repeat step 5 with --follow and --turn, then step 6. Only the plan
 workflow reserves a resume. Delegate reuses the explicit session ID and frozen settings.
 
 ## Status mode
