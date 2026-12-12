@@ -17,7 +17,7 @@ For a page, load the installed `artifact-design` skill using the host's skill lo
 
 An ASCII decision-tree in a fenced code block. Not mermaid, not an image, unless the operator explicitly asks for one. ASCII renders everywhere the operator works (terminal, PR, issue, artifact) and diffs cleanly.
 
-## The two shapes
+## Shapes
 
 **No iterations, a straight before/after.** Use when the plan had no branching decisions:
 
@@ -38,6 +38,8 @@ Chain multiple decision points left-to-right when the plan had several:
 plan ─> Q1 ─┬─ A ─> delta A  ◀ SELECTED ─> Q2 ─┬─ C ─> delta C  ◀ SELECTED
             └─ B ─> delta B                     └─ D ─> delta D
 ```
+
+**Downstream branches (optional).** When a change reaches consumers differently, branch the before/after flow by consumer and label the observable consequence on each path, including any important unchanged path. Mark suspected effects as such. These are simultaneous effects, not competing options: no selection marker. Don't repeat the flow as a separate impact map.
 
 ## Rules
 

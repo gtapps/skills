@@ -55,14 +55,17 @@ An empty range means there is nothing to publish. Stop rather than inventing a c
 
 3. Compose a Conventional-Commits title: type(scope): imperative summary. Reuse a compliant single-commit subject when appropriate.
 4. Fill the first repository PR template found in .github, docs, or the repository root. Remove boilerplate prompts and irrelevant empty sections. Without a template, explain the problem, resulting behavior, and validation, with detail proportional to the change.
+
+   Compare the full diff with the intent from the available request, issue or approved plan. Reuse the host’s comparison when it covers the same diff and intent. If only the diff is available, label inferred intent. Name affected downstream consumers, what changes for them, what must stay unchanged, and material pros and cons. Flag scope deviations, consequential unknowns and unmeasured benefits without presenting predictions as results. Use the repository template and caller-supplied sections once, including any blast-radius analysis. Keep local changes inline; expand only where consequences warrant it. No separate review required.
+
 5. State tests honestly. Add Closes #N only for a known issue.
 6. When the change has a real behavioral before/after, or the plan weighed and picked between options, read the available `delta-diagrams` skill and include its ASCII before/after or decision-tree in the body. Skip this for trivial/mechanical changes.
 7. Write the body to a temporary Markdown file using the file-editing tool; use gh pr create --body-file so Markdown survives intact.
 8. Check for an existing PR before creating another:
 
-       gh pr list --head <branch> --json number,url,title
+       gh pr list --head <branch> --json number,url,title,body
 
-   If one exists, return its URL without recreating it.
+   If one exists, compare its body with the current change and flag material drift when returning its URL. Don't recreate it or edit the body without authorization. Preserve human-authored text in authorized updates.
 9. Create against the selected base. Create a draft only when the user asks for one; otherwise create a ready-for-review PR.
 10. Report URL, title, head branch, base branch, and actual validation. In Claude Code, also read [the review handoff](references/claude-code.md) and print its follow-up commands.
 

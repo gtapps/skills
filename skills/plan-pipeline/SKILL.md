@@ -61,7 +61,7 @@ Then decide each item it returned. Mark every Cut / defer, Reconsider and Possib
 
 **8. Mandatory blocks.** Before presenting the plan for approval, check the plan file has all of:
 - Worth-it ledger (what we gain, what we lose, the honest net).
-- Who is affected (released versus unreleased surfaces, and the users, callers or deployments downstream).
+- Who is affected (released versus unreleased surfaces, and the users, callers or deployments downstream). Keep the original intent visible through revisions; explain material changes of scope and what must stay unchanged here, not in another report.
 - Where it lives (the project's own boundary, as its instructions define it).
 - Premises about behavior outside the code: each cites its evidence (a probe result, a document, a test run) or is marked "unverified".
 - `## Live gates`, with `None.` when there are none.

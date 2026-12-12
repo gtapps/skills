@@ -73,6 +73,8 @@ Each step is a unit of work that ends in something provable. Three fields are ma
 
 **Contracts state observable behavior**, never the edit. "A session at 150k tokens compacts once" is checkable by someone who never read your plan; "update the compaction logic" is not. If you cannot write a contract for a step, you have not finished deciding, go back to the source, or surface it as an open question.
 
+Carry the approved intent in the Ask, including material scope corrections. Where a step touches shared behavior, name the affected consumer and the behavior that must stay unchanged in the contract. Pair it with a regression check in Verify or a live gate. Don't copy the investigation into the plan.
+
 **Verification is per step, not just at the end.** A single "run the tests" at the bottom lets four steps of drift accumulate before anything goes red. Bind each step to the cheapest command that would actually fail if the step were done wrong; the project's own full spine closes the plan, named exactly as this repo runs it.
 
 **A Verify that is not a runnable command is not a Verify.** "The entry sits under the right heading" asks the executor to grade itself, and it cannot. Write the command (a grep, a test, a build) or fold the check into the closing verification. Writing the command is also how you find out that the thing it greps for is not there yet.

@@ -7,6 +7,8 @@ compatibility: Claude Code, Codex, Grok CLI, or Copilot CLI as host. Needs gh an
 
 # Review to PR
 
+Keep the independent review fresh. In the host session after review and any fixes, compare the change being shipped with the available intent and protected behavior. For a plausible downstream regression, reuse a relevant check or run a targeted probe, comparing base and candidate when useful and safe. A difference alone isn't a bug. Distinguish intended effects, confirmed regressions and unverified risks. Route discrepancies through the same finding, re-verification and contract decision rules as reviewer findings; never silently change the approved outcome.
+
 Choose the workflow for the host running this skill, not the reviewer or the model under review:
 
 - Claude Code: read [the Claude workflow](references/claude.md).
