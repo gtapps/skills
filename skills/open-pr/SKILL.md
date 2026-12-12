@@ -45,7 +45,7 @@ An empty range means there is nothing to publish. Stop rather than inventing a c
 
        git push -u origin HEAD
 
-   Inspect a rejection. Reconcile remote changes within the authorized scope, rerun affected checks, and retry. Never force-push unless the user separately authorizes it.
+   Inspect a rejection. Reconcile remote changes within the authorized scope and rerun affected checks. If reconciliation changes the diff, refresh the intent comparison before retrying. On reviewed paths, return to the host for affected live gates and contract decisions. Retry only after resolving discrepancies and passing applicable pre-push gates. Never force-push unless the user separately authorizes it.
 
 2. Inspect the complete PR change:
 
@@ -65,7 +65,7 @@ An empty range means there is nothing to publish. Stop rather than inventing a c
 
        gh pr list --head <branch> --json number,url,title,body
 
-   If one exists, compare its body with the current change and flag material drift when returning its URL. Don't recreate it or edit the body without authorization. Preserve human-authored text in authorized updates.
+   If one exists, compare its body with the current change and flag material drift when returning its URL. Don't recreate it or edit the body without authorization. Preserve human-authored text in authorized updates. If the caller requires a draft with `Decisions needed`, keep its draft gate. Without permission to add missing notes, return the URL and unpublished notes to the caller to report and halt for authorization.
 9. Create against the selected base. Create a draft only when the user asks for one; otherwise create a ready-for-review PR.
 10. Report URL, title, head branch, base branch, and actual validation. In Claude Code, also read [the review handoff](references/claude-code.md) and print its follow-up commands.
 
