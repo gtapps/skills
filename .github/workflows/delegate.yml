@@ -1,0 +1,27 @@
+name: Delegation
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install jsonschema
+      - run: |
+          uname -sm
+          /bin/bash --version
+          jq --version
+          python3 -B -m unittest discover -v -s skills/delegate/tests

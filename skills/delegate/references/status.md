@@ -1,6 +1,6 @@
 # Inspection
 
-Run `python3 <D>/scripts/delegate.py doctor` to check CLI presence and versions, or `python3 <D>/scripts/delegate.py status [absolute-run-dir]` for one run or the local session list. Neither launches a model. Versions alone cannot establish authentication. Report target, cwd, topic, turn, elapsed time, last status and run path. For a running turn inspect the latest log event only on request. Do not expose unrelated prompts or credentials. A dead host can leave a running marker. Check the originating Monitor or agent before diagnosing an orphan. Plan status belongs to delegate-plan.
+Run `python3 <D>/scripts/delegate.py doctor` to check platform, Python, jsonschema, plan dependencies, run filesystem and CLI versions (see [setup](platforms.md)), or `python3 <D>/scripts/delegate.py status [absolute-run-dir]` for one run or the local session list. Neither launches a model. Versions alone cannot establish authentication. Report target, cwd, topic, turn, elapsed time, last status and run path. For a running turn inspect the latest log event only on request. Do not expose unrelated prompts or credentials. A dead host can leave a running marker. Check the originating Monitor or agent before diagnosing an orphan. Plan status belongs to delegate-plan.
 
 ## Recover a killed CLI turn
 

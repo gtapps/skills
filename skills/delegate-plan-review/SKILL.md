@@ -5,6 +5,8 @@ description: Claude Code only. Use /delegate-plan-review for an independent adve
 
 # delegate-plan-review
 
+For Linux, macOS and WSL2 Ubuntu setup and validation limits, see the installed delegate skill’s `references/platforms.md`.
+
 Requires Claude Code, delegate v1, Python 3.10+ with jsonschema and jq. CLI reviews require Monitor and authenticated Codex, Grok or Copilot. Claude uses the native Plan agent. --verify uses review-findings.
 
 Resolve `<name-skill-dir>` to the absolute installed directory of the named skill before executing the commands below.

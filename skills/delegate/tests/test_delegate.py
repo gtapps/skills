@@ -2,6 +2,7 @@
 
 import concurrent.futures
 import fcntl
+import hashlib
 import json
 import os
 import signal
@@ -26,6 +27,9 @@ def option(key):
     return a[a.index(key)+1]
 def event(**kw):
     print(json.dumps(kw), flush=True)
+if a == ["--version"]:
+    print("fake", h)
+    sys.exit(1 if h == "copilot" else 0)
 if h == "grok":
     text = Path(option("--prompt-file")).read_text()
 elif h=="agy" and "--input-format" in a:
@@ -37,14 +41,17 @@ elif h=="agy":
     text = next(x.split("=",1)[1] for x in a if x.startswith("--print="))
 else:
     text = sys.stdin.read()
+if h == "copilot" and "--available-tools" in a:
+    assert "COPILOT_ALLOW_ALL" not in os.environ
 Path(os.environ["HOME"], h+".argv").write_text(json.dumps(a))
+if text in ("orphan", "interrupt"):
+    Path("child").write_text(str(os.getpid()))
 if text != "no-id":
     thread = option("resume") if "resume" in a else "thread"
     if text=="changed":
         thread="wrong"
     event(type="system",thread_id=thread,session_id="session",conversation_id="conversation")
 if text == "orphan":
-    Path("child").write_text(str(os.getpid()))
     while not Path("release").exists():
         time.sleep(.05)
 if text == "interrupt":
@@ -83,8 +90,8 @@ class Suite(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
-        self.cwd = self.root / "test tree"
+        self.root = Path(tmp.name).resolve()
+        self.cwd = self.root / "test & | ' {{BRANCH}} tree"
         self.cwd.mkdir()
         bin_dir = self.root / "bin"
         bin_dir.mkdir()
@@ -92,11 +99,21 @@ class Suite(unittest.TestCase):
             f = bin_dir / h
             f.write_text(FAKE)
             f.chmod(0o700)
+        # Keep the active Python environment and test the OS Bash even on Homebrew.
+        python = bin_dir / "python3"
+        python.write_text('#!/bin/sh\nexec "$TEST_PYTHON" "$@"\n')
+        python.chmod(0o700)
+        (bin_dir / "bash").symlink_to("/bin/bash")
+        for tool in ("sha256sum", "realpath", "stat", "flock"):
+            stub = bin_dir / tool
+            stub.write_text("#!/bin/sh\nexit 127\n")
+            stub.chmod(0o700)
         self.env = dict(
             os.environ,
+            TEST_PYTHON=sys.executable,
             HOME=str(self.root),
             XDG_CONFIG_HOME=str(self.root / ".config"),
-            PATH=f"{bin_dir}:/usr/bin:/bin",
+            PATH=os.pathsep.join([str(bin_dir), os.environ["PATH"]]),
             DELEGATE_DIR=str(D),
         )
         self.prompt = self.root / "prompt"
@@ -117,6 +134,56 @@ class Suite(unittest.TestCase):
 
     def prepare(self, h="codex", *flags):
         return Path(self.call(*EXE, "prepare", h, self.prompt, *flags))
+
+    def test_doctor(self):
+        out = self.call(*EXE, "doctor")
+        for expected in (
+            "platform:",
+            "python:",
+            "jsonschema:",
+            "flock, symlink and rename OK",
+            "jq ",
+            "fake copilot exit 1",
+            "fake claude",
+        ):
+            self.assertIn(expected, out)
+        self.assertFalse(list(self.root.glob("*.argv")))
+
+    def test_wsl_diagnostics(self):
+        code = (
+            "import sys; sys.path.insert(0,sys.argv[1]); import delegate; "
+            "delegate.platform.system=lambda: 'Linux'; "
+            "delegate.platform.release=lambda: '6.6-microsoft-standard-WSL2'; "
+            "delegate.Path.cwd=lambda: delegate.Path('/mnt/c/project'); "
+            "delegate.doctor()"
+        )
+        out = self.call(sys.executable, "-B", "-c", code, D / "scripts")
+        self.assertIn("WSL: use Linux CLIs", out)
+        self.assertIn("possible Windows drive: /mnt/c/project", out)
+
+    def test_read_only(self):
+        self.env["COPILOT_ALLOW_ALL"] = "1"
+        for h, required in {
+            "codex": [
+                'sandbox_mode="read-only"',
+                'approval_policy="never"',
+                "mcp_servers={}",
+            ],
+            "copilot": [
+                "--available-tools",
+                "view",
+                "grep",
+                "glob",
+                "--disable-builtin-mcps",
+            ],
+            "claude": ["dontAsk", "--strict-mcp-config", "Read,Grep,Glob"],
+            "grok": ["dontAsk", "Write(*)", "Edit(*)"],
+        }.items():
+            self.call(*EXE, "run", self.prepare(h))
+            args = json.loads((self.root / (h + ".argv")).read_text())
+            for flag in required:
+                self.assertIn(flag, args)
+            self.assertNotIn("--allow-all-tools", args)
 
     def test_roundtrip(self):
         def run(h):
@@ -194,9 +261,13 @@ class Suite(unittest.TestCase):
                 if (req.parent / "session.txt").exists():
                     break
                 time.sleep(0.05)
+            pid = int((self.cwd / "child").read_text())
+            self.assertEqual(os.getpgid(pid), pid)
             p.send_signal(signal.SIGTERM)
             stdout, _ = p.communicate(timeout=6)
             self.assertIn(b"exit=143", stdout)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(pid, 0)
 
     def test_orphan_recovery_requires_child_exit(self):
         self.prompt.write_text("orphan")
@@ -303,6 +374,8 @@ class Suite(unittest.TestCase):
     def test_import_legacy(self):
         run = self.root / "legacy-run"
         run.mkdir()
+        alias = self.root / "legacy alias"
+        alias.symlink_to(run)
         (run / "freeze.json").write_text(
             json.dumps(
                 {
@@ -310,7 +383,7 @@ class Suite(unittest.TestCase):
                     "model": "frozen",
                     "effort": "low",
                     "worktree": str(self.cwd),
-                    "run_dir": str(run),
+                    "run_dir": str(alias),
                     "resumes": 0,
                     "max_resumes": 2,
                 }
@@ -324,7 +397,10 @@ class Suite(unittest.TestCase):
             "result.json": "old result",
         }.items():
             (run / k).write_text(v)
-        self.call("bash", P / "import_legacy.sh", run)
+        with (run / "lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self.call("bash", P / "import_legacy.sh", alias, fail=True)
+        self.call("bash", P / "import_legacy.sh", alias)
         self.call("bash", P / "import_legacy.sh", run, fail=True)
         self.call("bash", P / "resume.sh", run)
         self.call(*EXE, "run", run / "request.json", "--follow", run / "follow.md")
@@ -369,7 +445,7 @@ class Suite(unittest.TestCase):
         self.assertEqual(out.count("DELEGATE_STALL"), 1)
         self.assertEqual(out.count("DELEGATE_DONE"), 1)
 
-    def test_plan_and_ship_evidence(self):
+    def init_repo(self):
         self.call("git", "init", "-q")
         self.call(
             "git",
@@ -382,6 +458,59 @@ class Suite(unittest.TestCase):
             "-qm",
             "fixture",
         )
+
+    def test_worktree_paths_and_status(self):
+        self.init_repo()
+        worktree = self.root / "linked & | tree"
+        self.call("git", "worktree", "add", "-qb", "feat/a&b", worktree)
+        self.cwd = worktree
+        home = self.root / "home alias"
+        home.symlink_to(self.root)
+        self.env["HOME"] = str(home)
+        self.prompt.write_bytes("## Steps\nOlá\r\n".encode())
+        run = Path(
+            self.call(
+                "bash", P / "setup_run.sh", "codex", self.prompt, "--model", "test"
+            )
+        )
+        frozen = json.loads((run / "freeze.json").read_text())
+        self.assertEqual(
+            frozen["plan_sha256"], hashlib.sha256(self.prompt.read_bytes()).hexdigest()
+        )
+        self.assertEqual(frozen["run_dir"], str(run.resolve()))
+        self.assertEqual(frozen["model"], "test")
+        prompt = (run / "prompt.md").read_text()
+        for value in (str(worktree), "feat/a&b", str(run)):
+            self.assertIn(value, prompt)
+        self.call(*EXE, "run", run / "request.json")
+        now = int(time.time())
+        for name, age in (
+            ("prompt.md", 185),
+            ("executor.log", 125),
+            ("stderr.log", 65),
+        ):
+            os.utime(run / name, (now - age, now - age))
+        status = self.call("bash", P / "status.sh")
+        self.assertIn("elapsed 3m", status)
+        self.assertIn("idle 1m", status)
+        name = 'quoted "file"\n&'
+        (worktree / name).touch()
+        with (run / "lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            for script in ("resume.sh", "evidence.sh", "import_legacy.sh"):
+                self.call("bash", P / script, run, fail=True)
+        self.assertFalse((run / "git.json").exists())
+        self.call("bash", P / "evidence.sh", run)
+        self.assertEqual(
+            json.loads((run / "git.json").read_text())["files_touched"], [name]
+        )
+        frozen["grounded_sha"] = "invalid"
+        (run / "freeze.json").write_text(json.dumps(frozen))
+        self.call("bash", P / "evidence.sh", run, fail=True)
+        self.assertFalse((run / "git.json").exists())
+
+    def test_plan_and_ship_evidence(self):
+        self.init_repo()
         self.prompt.write_text(
             "## Steps\nAdd ready\n## Closing verification\n```bash\ntest -f ready\n```\n"
         )

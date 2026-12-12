@@ -5,6 +5,8 @@ description: Claude Code only. Take an approved contract-level plan through dele
 
 # delegate-ship
 
+For Linux, macOS and WSL2 Ubuntu setup and validation limits, see the installed delegate skill’s `references/platforms.md`.
+
 Requires Claude Code with delegate-plan and delegate v1 installed.
 
 Resolve `<name-skill-dir>` to the absolute installed directory of the named skill before executing the commands below.

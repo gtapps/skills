@@ -124,7 +124,7 @@ Put a heading in your user instructions for rules you want everywhere, in a proj
 | [canvas-design](skills/canvas-design/SKILL.md) | Static PNG or PDF posters and artwork |
 | [algorithmic-art](skills/algorithmic-art/SKILL.md) | p5.js generative art with an interactive viewer |
 
-`delegate-plan` and `delegate-plan-review` require `delegate` v1. Install them together. The shared runner requires Linux, Python 3.10+ and `jsonschema` (Debian package `python3-jsonschema`). Run `/delegate doctor` to check availability. Existing legacy runs retain their logs and IDs. Finish active plan runs before upgrading.
+`delegate-plan` and `delegate-plan-review` require `delegate` v1. Install them together. The shared runner targets Linux, macOS (Apple Silicon and Intel) and WSL2 Ubuntu with Python 3.10+ and `jsonschema`. Plan workflows use Git, jq and Bash 3.2+. See [installation and platform coverage](skills/delegate/references/platforms.md) for macOS setup, WSL2 filesystem guidance and the limits of offline CI. Live CLI probes cover Linux only. Run `/delegate doctor` to check availability. Existing legacy runs retain their logs and IDs. Finish active plan runs before upgrading.
 
 Try `/delegate codex,grok Compare these two approaches`, `/delegate claude --name caching Research cache invalidation`, then `/delegate --resume caching What changes across regions?`. General delegation supports Antigravity with explicit native permissions or supported auto mode. [Capability notes](skills/delegate/references/capabilities.md) cover restrictions.
 

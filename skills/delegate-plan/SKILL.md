@@ -5,6 +5,8 @@ description: Claude Code only. Use /delegate-plan to hand an approved plan to Co
 
 # delegate-plan
 
+For Linux, macOS and WSL2 Ubuntu setup and validation limits, see the installed delegate skill’s `references/platforms.md`.
+
 Requires Claude Code, delegate v1, Python 3.10+ with jsonschema and jq. Use Monitor with an authenticated Codex, Grok, Antigravity or Copilot CLI. Claude uses the native Agent tool.
 
 Resolve `<name-skill-dir>` to the absolute installed directory of the named skill before executing the commands below.
@@ -124,7 +126,7 @@ report failure with the current stderr.log and execution.json error. Never use a
 Read `result.json` (the
 executor's claims, may be absent) and `git.json` (authoritative: `base_sha`, `head_sha`,
 `committed`, `files_touched`, `uncommitted`; missing or empty means the driver could not
-read the worktree: outcome "failed", say so, and check `git.json.err` in the run dir). Re-hash the source plan file the same way (bare hash, no filename): if it differs
+read the worktree: outcome "failed", say so, and check `git.json.err` in the run dir). Re-hash the source plan with `python3 <delegate-plan-skill-dir>/scripts/portable.py sha256 <source-plan>`: if it differs
 from `freeze.json.plan_sha256`, add a "source plan changed since freeze" note to the report;
 never abort on it, the frozen copy was what ran. Decide the outcome, then write the single
 report in step 7.

@@ -9,6 +9,7 @@ import argparse
 import fcntl
 import json
 import os
+import platform
 import re
 import shutil
 import signal
@@ -104,7 +105,7 @@ def prepare(a):
     else:
         folder = RUNS / "sessions"
         folder.mkdir(parents=True, exist_ok=True)
-        run = Path(tempfile.mkdtemp(prefix=a.harness + "-", dir=folder))
+        run = Path(tempfile.mkdtemp(prefix=a.harness + "-", dir=folder)).resolve()
     req.update(
         version=1,
         harness=a.harness,
@@ -408,6 +409,64 @@ def dispatch(a):
         return rc
 
 
+def doctor():
+    system = platform.system()
+    release = platform.release()
+    wsl = system == "Linux" and "microsoft" in release.lower()
+    print("platform:", system, release, platform.machine(), "WSL" if wsl else "")
+    print("python:", platform.python_version(), sys.executable, "(requires 3.10+)")
+    try:
+        from jsonschema import Draft7Validator
+
+        print("jsonschema:", Draft7Validator.__name__)
+    except ImportError as exc:
+        print("jsonschema: unavailable", exc)
+    print("runs:", RUNS.resolve())
+    if wsl:
+        print("WSL: use Linux CLIs and a Linux filesystem for home and worktrees")
+        for path in (RUNS.resolve(), Path.cwd()):
+            if re.match(r"^/mnt/[a-z]/", str(path)):
+                print("warning: possible Windows drive:", path)
+    try:
+        RUNS.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=RUNS) as tmp:
+            root = Path(tmp)
+            with (root / "lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                (root / "link").symlink_to("lock")
+                (root / "link").replace(root / "moved")
+                if not (root / "moved").samefile(root / "lock"):
+                    raise OSError("symlink mismatch")
+        print("run filesystem: flock, symlink and rename OK")
+    except OSError as exc:
+        print("run filesystem: failed", exc)
+    print("agy auto: checked at launch via CLI handshake")
+    for tool in ("git", "bash", "jq", *HARNESSES):
+        path = shutil.which(tool)
+        if not path:
+            print(tool, "missing")
+            continue
+        try:
+            result = subprocess.run(
+                [path, "--version"],
+                check=False,
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=15,
+            )
+            version = (result.stdout or result.stderr).strip().splitlines()
+            print(
+                tool,
+                path,
+                version[0] if version else "unknown",
+                "exit",
+                result.returncode,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(tool, path, "version unavailable", exc)
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
@@ -443,24 +502,7 @@ def main():
     elif a.action == "run":
         return dispatch(a)
     elif a.action == "doctor":
-        import importlib.util
-
-        print("agy auto: verified at launch via CLI handshake")
-        print("jsonschema:", bool(importlib.util.find_spec("jsonschema")))
-        for h in HARNESSES:
-            path = shutil.which(h)
-            version = (
-                subprocess.run(
-                    [path, "--version"],
-                    check=False,
-                    capture_output=True,
-                    text=True,
-                    timeout=15,
-                ).stdout.strip()
-                if path
-                else "missing"
-            )
-            print(h, path, version)
+        doctor()
     else:
         paths = [a.run / "delegate.json"] if a.run else RUNS.glob("**/delegate.json")
         for path in paths:

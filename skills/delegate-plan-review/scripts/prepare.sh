@@ -12,15 +12,17 @@ case "$h" in
   codex|grok|copilot) backend=cli ;;
   *) echo "Unsupported read-only reviewer: $h" >&2; exit 2 ;;
 esac
-args=()
-while (( $# )); do
-  case "$1" in
-    --model|--effort) args+=("$1" "$2"); shift 2 ;;
-    *) echo "Unexpected option $1" >&2; exit 2 ;;
-  esac
-done
+validate_options() {
+  while (( $# )); do
+    case "$1" in
+      --model|--effort) shift 2 ;;
+      *) echo "Unexpected option $1" >&2; exit 2 ;;
+    esac
+  done
+}
+validate_options "$@"
 mkdir -p "$HOME/.claude/delegate-runs/reviews"
 run=$(mktemp -d "$HOME/.claude/delegate-runs/reviews/$h-XXXXXXXX")
 cat "$skill/prompt.md" "$plan" > "$run/prompt.md"
 python3 "$core/scripts/delegate.py" prepare "$h" "$run/prompt.md" --run-dir "$run" \
-  --permissions read-only --backend "$backend" --workflow "$skill" "${args[@]}"
+  --permissions read-only --backend "$backend" --workflow "$skill" "$@"

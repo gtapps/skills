@@ -11,13 +11,15 @@
 set -euo pipefail
 umask 077
 EXEC="${1:-}"; PLAN="${2:-}"; shift 2 || true
-OVERRIDES=("$@")
-while (( $# )); do
-  case "$1" in
-    --model|--effort) shift 2 ;;
-    *) echo "setup_run: unknown argument '$1'" >&2; exit 2 ;;
-  esac
-done
+validate_options() {
+  while (( $# )); do
+    case "$1" in
+      --model|--effort) shift 2 ;;
+      *) echo "setup_run: unknown argument '$1'" >&2; exit 2 ;;
+    esac
+  done
+}
+validate_options "$@"
 
 # The executor's own cleanup skill, the one it owns and can read.
 case "$EXEC" in
@@ -31,7 +33,7 @@ esac
 # they must block on their reviewers or not dispatch any. A claude subagent is the opposite:
 # it has no blocking tool, and ending its turn while children run is how it waits (the
 # harness resumes it with each child's notification). Kept out of wrapper.md because the
-# two rules contradict each other. No `&` or `|` in these strings: sed would eat them.
+# two rules contradict each other.
 ONE_TURN='Ending your turn ends this run: whatever you last wrote becomes your final message and a half-finished run is reported as one, so never stop to wait for a reviewer. Collect every reviewer output with your harness blocking wait or output tool before going on; if your harness has no such tool, do not dispatch reviewers at all and run the lenses serially yourself.'
 case "$EXEC" in
   grok)   WAIT="$ONE_TURN For you that tool is get_command_or_subagent_output, called for every spawn_subagent task id." ;;
@@ -54,32 +56,32 @@ MAX_RESUMES=$(cfg '.max_resumes'); [ -n "$MAX_RESUMES" ] || MAX_RESUMES=2
 [ -f "$PLAN" ] || { echo "setup_run: no plan file at '$PLAN'" >&2; exit 2; }
 grep -q '^## Steps' "$PLAN" \
   || { echo "setup_run: $PLAN has no '## Steps' section" >&2; exit 2; }
-PLAN=$(realpath "$PLAN")
+portable() { python3 "$SKILL/scripts/portable.py" "$@"; }
+PLAN=$(portable resolve "$PLAN")
 
 WT=$(git rev-parse --show-toplevel)
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 SHA=$(git rev-parse HEAD)
 # Inside a worktree the toplevel's basename is the branch slug, so the repo name comes from
 # the main checkout, which is the parent of the common git dir.
-REPO=$(basename "$(dirname "$(realpath "$(git rev-parse --git-common-dir)")")")
+REPO=$(basename "$(dirname "$(portable resolve "$(git rev-parse --git-common-dir)")")")
 SLUG=${BRANCH//\//-}
 RUN="$HOME/.claude/delegate-runs/$REPO-$SLUG-$(date +%Y%m%d-%H%M%S)"
 # Two setups in the same second (scripted tests do this) must not share a run dir.
 [ -e "$RUN" ] && RUN="$RUN-$$"
 mkdir -p "$(dirname "$RUN")"
 mkdir "$RUN"
+RUN=$(portable resolve "$RUN")
 
 # From here plan.md is the contract, not the source file.
 cp "$PLAN" "$RUN/plan.md"
-PLAN_SHA=$(sha256sum "$RUN/plan.md" | cut -d' ' -f1)
+PLAN_SHA=$(portable sha256 "$RUN/plan.md")
 
 # wrapper.md with its placeholders substituted, then the frozen plan. The plan is appended
 # with cat, never passed through a shell argument.
 WRAPPER="$SKILL/wrapper.md"
 {
-  sed -e "s|{{WORKTREE}}|$WT|g" -e "s|{{BRANCH}}|$BRANCH|g" -e "s|{{BASE_SHA}}|$SHA|g" \
-      -e "s|{{PLAN_SHA256}}|$PLAN_SHA|g" -e "s|{{RUN_DIR}}|$RUN|g" \
-      -e "s|{{SIMPLIFY}}|$SIMPLIFY|g" -e "s|{{WAIT}}|$WAIT|g" "$WRAPPER"
+  portable render "$WRAPPER" "$WT" "$BRANCH" "$SHA" "$PLAN_SHA" "$RUN" "$SIMPLIFY" "$WAIT"
   echo
   cat "$RUN/plan.md"
   # Native agents and Copilot need schema instructions in the prompt.
@@ -94,7 +96,7 @@ args=(--permissions auto)
 if [[ "$EXEC" = claude ]]; then args=(--permissions native --backend agent); fi
 python3 "$CORE/scripts/delegate.py" prepare "$EXEC" "$RUN/prompt.md" --cwd "$WT" \
   --run-dir "$RUN" --workflow "$SKILL" --schema "$SKILL/result.schema.json" \
-  "${args[@]}" "${OVERRIDES[@]}" >/dev/null
+  "${args[@]}" "$@" >/dev/null
 jq -cn --slurpfile req "$RUN/request.json" --arg e "$EXEC" --arg src "$PLAN" \
   --arg ps "$PLAN_SHA" --arg sha "$SHA" --arg br "$BRANCH" --arg wt "$WT" \
   --arg run "$RUN" --argjson mr "$MAX_RESUMES" \

@@ -1,7 +1,7 @@
 ---
 name: plan-pipeline
 description: Claude Code only. Run the whole planning chain for a triaged issue or proposal (grilling, anchor grounding, optional design review, optional plan-implementation, optional handoff review, final-plan-check) and end with one operator approval. External reviews use delegate-plan-review --verify. Trigger on "/plan-pipeline", "plan this properly", "take it through the plan chain", "full plan pass". Plan mode is optional. Do NOT use to critique an existing plan (final-plan-check), to verify reviewer findings (review-findings), or to execute a plan (delegate-ship, worktree-ship).
-compatibility: Requires Claude Code as the host; Codex, Grok, and Copilot may be delegated executors.
+compatibility: Requires Claude Code. Optional reviews use delegate-plan-review and delegate v1 on Linux, macOS or WSL2 Ubuntu. See delegate for validation limits.
 ---
 
 # plan-pipeline

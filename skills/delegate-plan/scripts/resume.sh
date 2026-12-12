@@ -2,9 +2,8 @@
 # Reserve a plan resume. Repeating an interrupted handoff reuses the same slot.
 set -euo pipefail
 umask 077
-run=$(realpath "$1")
-exec 9>"$run/lock"
-flock -n 9 || exit 2
+exec python3 "$(dirname "$0")/portable.py" lock "$BASH" "$0" "$@" <<'LOCKED'
+run=$1
 cd "$run"
 test -s session.txt || { echo "No session ID" >&2; exit 2; }
 turn=$(jq -er 'select(.status != "running") | .turn' execution.json) ||
@@ -35,3 +34,4 @@ jq '.resumes += 1' freeze.json > freeze.tmp
 mv freeze.tmp freeze.json
 rm -f result.json git.json
 echo "$((turn + 1))"
+LOCKED
