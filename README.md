@@ -4,6 +4,11 @@ Reusable agent workflows for investigating tasks, planning, shipping code, and m
 
 ## Install
 
+During research preview, **Node.js 26 LTS** is the only supported Node runtime
+for installation, development, and running Node scripts. Node 24 is unsupported.
+From this checkout, run `nvm install` and `nvm use` to follow `.nvmrc`.
+CI resolves the latest 26.x release on each run.
+
 ```bash
 npx skills add gtapps/skills --agent claude-code --global
 ```

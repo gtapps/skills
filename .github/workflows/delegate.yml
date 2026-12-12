@@ -5,6 +5,29 @@ permissions:
   contents: read
 
 jobs:
+  javascript:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          package-manager-cache: false
+      - name: Require Node 26 LTS and test the palette CLI
+        run: |
+          node --version
+          node -e 'if (process.versions.node.split(".")[0] !== "26" || !process.release.lts) process.exit(1)'
+          cli=skills/dataviz/scripts/validate_palette.js
+          node "$cli" "#2a78d6,#eb6834,#1baf7a,#eda100,#e87ba4,#008300,#4a3aa7,#e34948" --mode light
+          node "$cli" "#86b6ef,#5598e7,#256abf,#104281" --ordinal
+          status=0
+          node "$cli" invalid || status=$?
+          test "$status" -eq 2
+
   offline:
     strategy:
       fail-fast: false
