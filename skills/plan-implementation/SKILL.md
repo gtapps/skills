@@ -22,7 +22,7 @@ The executor is a capable model. It does not fail from lack of dictated code, it
 Use the user-named source or current plan. Preserve settled decisions; identify material open decisions before converting them into contracts.
 
 - In Claude Code Plan Mode, update the harness-designated plan file and never rename it or call `ExitPlanMode`. Outside Plan Mode, use the requested path or `~/.claude/plans/`.
-- In Codex Plan Mode, obey the current interface's edit permissions and return the complete replacement plan when it requires that. Outside Plan Mode, update the user-named plan file when requested.
+- In Codex, Grok CLI, Copilot CLI, or Antigravity Plan Mode, obey the current interface's edit permissions and return the complete replacement plan when it requires that. Outside Plan Mode, update the user-named plan file when requested.
 - Do not change modes or start implementation. User instructions and later corrections take precedence over the saved plan; reconcile the plan with those corrections before execution.
 
 ## 1. Strip to decisions

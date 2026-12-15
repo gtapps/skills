@@ -1,6 +1,6 @@
 ---
 name: plan-to-artifact
-description: Publish the current plan as a Codex.ai Artifact — a decision-ordered review page for the operator's final approve/revise call before execution. Trigger on /plan-to-artifact or when the user says "publish the plan", "make the plan reviewable", "plan artifact", "turn the plan into a page", "plan review page" — especially at the end of a plan-mode session that went through iterations (review-findings verdicts, final-plan-check critique, operator feedback). This skill RENDERS the plan and its review trail; it never critiques the plan (that's final-plan-check) or verifies findings (that's review-findings). Never calls ExitPlanMode; publishes, prints the URL, stops.
+description: Publish the current plan as a review artifact or local HTML page — a decision-ordered review page for the operator's final approve/revise call before execution. Trigger on /plan-to-artifact or when the user says "publish the plan", "make the plan reviewable", "plan artifact", "turn the plan into a page", "plan review page" — especially at the end of a plan-mode session that went through iterations (review-findings verdicts, final-plan-check critique, operator feedback). This skill RENDERS the plan and its review trail; it never critiques the plan (that's final-plan-check) or verifies findings (that's review-findings). Never calls ExitPlanMode; publishes, prints the URL, stops.
 ---
 
 # plan-to-artifact
@@ -11,7 +11,7 @@ Terminal history is chronological — it shows the *process* (drafts, findings, 
 
 ## Sources
 
-- **Plan text**: the plan file this session wrote (`~/.Codex/plans/*.md`) if one exists; otherwise the in-context plan draft. The banner states which one is the source; the appendix embeds it verbatim, so the artifact remains a self-describing record after the session is gone.
+- **Plan text**: the plan file this session wrote if one exists; otherwise the in-context plan draft. The banner states which one is the source; the appendix embeds it verbatim, so the artifact remains a self-describing record after the session is gone.
 - **Iteration trail**: reconstruct from conversation context — review-findings verdict blocks (✅/❌/⚠️/🔍), final-plan-check output (Cut/defer, Reconsider, Possibly missing, Looks right), and direct operator corrections. If earlier context was compacted and details are gone, mark the gap on the page ("earlier rounds compacted — 4 findings applied, details unavailable") instead of reconstructing a tidy history from memory.
 
 ## Page structure
@@ -60,7 +60,7 @@ When a pasted block like this comes back, treat each note as a confirmed reviewe
 - **Where the file goes**: the session scratchpad, never the project tree — the page is review tooling, not project output. In plan mode the harness restricts edits to the plan file; the /plan-to-artifact invocation is the user explicitly requesting this one deliverable (a review of the plan, not implementation of it), so attempt the scratchpad write and let the permission prompt be the gate. If the write is still refused, fall back to publishing the existing plan `.md` file itself via the Artifact tool — it accepts markdown and nothing new is written; a styled non-interactive rendering still beats scrollback. Say which mode was used.
 - **Stable identity**: same file path across republishes (same path = same URL), stable title and favicon (📋). Pass a `label` per publish (`v1-draft`, `v2-after-findings`, `v3-final`) so the artifact's version picker doubles as the iteration history. A genuinely new plan gets a new file path — don't overwrite one plan's review page with another's.
 - **Staleness rule**: an artifact showing v2 while the terminal is on v4 is worse than no artifact. Any change to the plan while its artifact exists → republish with a bumped label before ending the turn.
-- **Fallback ladder**: Artifact tool unavailable or publish fails → send the same HTML file via SendUserFile with `display: 'render'` → in a bare CLI, print the local path. One template, degraded transport. Also treat local-HTML as a *choosable* mode, not just a failure state: publishing ships plan text and code excerpts to Codex.ai, and for a sensitive repo the operator may want the page without the upload — if they ask for a local/private page, skip the Artifact tool deliberately.
+- **Fallback ladder**: Artifact tool unavailable or publish fails → send the same HTML file via the harness's file-render tool if available → in a bare CLI, print the local path. One template, degraded transport. Also treat local-HTML as a *choosable* mode, not just a failure state: hosted publishing uploads plan text and code excerpts externally, and for a sensitive repo the operator may want the page without the upload — if they ask for a local/private page, skip hosted publishing deliberately.
 - **After publishing**: print the URL, state the label, stop. No summary of the plan (the page is the summary), no "ready to proceed?", and never ExitPlanMode — a publish that nudges toward exit turns the checkpoint into a formality.
 
 ## Token guardrails

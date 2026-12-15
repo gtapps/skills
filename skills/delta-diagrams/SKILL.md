@@ -9,7 +9,7 @@ description: "Show behavioral before/after changes and real decision branches in
 
 ## Host compatibility
 
-Use the same workflow in Claude Code, Codex, Grok CLI, and Copilot CLI. Inline diagrams need only Markdown output; pages need file-writing tools. Resolve `assets/` relative to this skill's installed directory, not the working directory.
+Use the same workflow in Claude Code, Codex, Grok CLI, Copilot CLI, and Antigravity. Inline diagrams need only Markdown output; pages need file-writing tools. Resolve `assets/` relative to this skill's installed directory, not the working directory.
 
 For a page, load the installed `artifact-design` skill using the host's skill loader or read its `SKILL.md` directly. If it is unavailable, report the missing dependency; inline diagrams remain usable. Publishing requires an available publishing tool and a user request to publish. Use that tool's actual parameters; otherwise write a local HTML file and return its path. Do not assume that an Artifact tool exists in every host.
 

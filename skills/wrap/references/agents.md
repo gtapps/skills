@@ -17,7 +17,7 @@ Every number in what you write is measured (the command and output appear in the
 
 **2. Route.**
 - How-I-work facts and harness facts go to the memory directory the system prompt names: one file per fact with the frontmatter that directory uses, plus one index line in its `MEMORY.md`. Check for an existing file that already covers it and update that one instead.
-- Everything else goes to whatever destination the project's loaded instructions name. Read the project's `AGENTS.md`, `Codex.local.md`, and any startup-context text the session received; they name things like a `compiled/` directory with a schema, a proposal queue, a progress log. Use those, with their required frontmatter.
+- Everything else goes to whatever destination the project's loaded instructions name. Read the project's `AGENTS.md`, any project-local instruction file, and any startup-context text the session received; they name things like a `compiled/` directory with a schema, a proposal queue, a progress log. Use those, with their required frontmatter.
 - No destination named by the project: memory only, and say so.
 
 **3. Project-mandated close.** Run whatever those same instructions mandate at the end of a session, and show the output of each:
@@ -33,7 +33,7 @@ Nothing mandated (a plain repo, a scratch directory): say "no project close mand
 
     Loose ends: <uncommitted worktrees with paths> | <unsent messages> | <unrun probes> | none
 
-**6. Plan file.** If plan-pipeline left a `~/.Codex/plans/<ISSUE>-<slug>.md` symlink, plan mode is over now, so make it real: remove the link, rename the harness plan file to that name. If the session used a plan file without a link, add an `Issue: <ISSUE or URL>` line at the top of its header. No plan file this session: skip.
+**6. Plan file.** If the session left a symlinked `<ISSUE>-<slug>.md` plan file, plan mode is over now, so make it real: remove the link and rename the harness plan file to that name. If the session used a plan file without a link, add an `Issue: <ISSUE or URL>` line at the top of its header. No plan file this session: skip.
 
 **7. Five-line close.** Print exactly:
 
@@ -48,6 +48,6 @@ Then stop.
 ## Rules
 
 - Never commits, never pushes. If step 2 or 3 left files in a git working tree, that shows up in the loose-ends line.
-- Never edits a `AGENTS.md` or `Codex.local.md`; the lens append in step 4 is the only instruction file this skill touches.
+- Never edits `AGENTS.md` or project-local instruction files; the lens append in step 4 is the only instruction file this skill touches.
 - Never writes an idea as a fact, a guess as a measurement, or a verdict that was not reached.
 - Everything written is shown: file paths for memory and knowledge files, command output for the mandated close, the diff for the lens append.

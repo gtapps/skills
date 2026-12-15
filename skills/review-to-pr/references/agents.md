@@ -1,6 +1,6 @@
 ---
 name: review-to-pr
-description: "Codex, Grok CLI and Copilot CLI workflow for review-to-pr. Verifies finished work, commits it locally, has a separate reviewer CLI review it read-only, applies the confirmed findings through review-findings, re-verifies, and opens or updates the PR."
+description: "Codex, Grok CLI, Copilot CLI and Antigravity workflow for review-to-pr. Verifies finished work, commits it locally, has a separate reviewer CLI review it read-only, applies the confirmed findings through review-findings, re-verifies, and opens or updates the PR."
 ---
 
 # Review to PR
@@ -8,7 +8,7 @@ description: "Codex, Grok CLI and Copilot CLI workflow for review-to-pr. Verifie
 The code is written and the user wants it reviewed and published in one move. The review runs in a separate reviewer CLI process, which starts with none of this session's context: the session that wrote the code reads it with the author's assumptions. The reviewer only reports. This session checks each finding against the code and applies the confirmed ones, so a reviewer can't push a change this session can't justify.
 
 Arguments:
-- `--reviewer claude|codex|grok|copilot`: the reviewer CLI. Default: this host's own CLI (codex on Codex, grok on Grok CLI, copilot on Copilot CLI), which is always installed. Name another one to get a review from a different model.
+- `--reviewer claude|codex|grok|copilot|agy`: the reviewer CLI. Default: this host's own CLI (codex on Codex, grok on Grok CLI, copilot on Copilot CLI, agy on Antigravity), which is always installed. Name another one to get a review from a different model.
 - `--model <m>`: passed to the reviewer CLI as given. Default: that CLI's own default.
 - `--level <l>`: the `/code-review` level when the reviewer is claude (default `high`); other reviewers ignore it.
 
@@ -35,6 +35,7 @@ Run from the repository root, with `<dir>` a new temporary directory outside the
 - **Codex host:** request escalated permissions for this one command, with the justification that the reviewer CLI needs network access and writes its own state outside the workspace. Inside the sandbox every reviewer CLI fails. The automatic approver may refuse to send a private repository's diff to an external reviewer unless the user approved that in the request. If it refuses, stop and ask the user to approve sending the diff to the named reviewer.
 - **Copilot host:** in `-p` mode Copilot reads only files under the working directory. If this skill's references or `scripts/review.sh` can't be read, stop and tell the user to launch Copilot with `--add-dir` for the installed skills directory (and the directory its links point to). Don't improvise the workflow without them.
 - **Grok host:** the shell moves the command to the background after 15 seconds. Wait for that task's result with the tool the shell names. Never wait by sleeping or polling.
+- **Antigravity host:** `run_command` backgrounds long-running commands after its wait window and notifies you automatically when done. Wait for that completion notification; never poll `manage_task` or sleep. If a sandbox blocks network or CLI state access for `review.sh`, request unsandboxed approval for this one command rather than switching reviewers or reviewing inline.
 - **All hosts:** the review takes minutes. Wait for the single `REVIEW_DONE` line. A non-zero `exit=` means stop and show the last 30 lines of the log. `No findings.` means skip applying findings and proceed to the pre-publication comparison.
 
 ## Apply the findings

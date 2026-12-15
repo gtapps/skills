@@ -1,6 +1,6 @@
 ---
 name: worktree-ship
-description: "Implement an approved plan in a Git worktree, verify it, and publish a reviewed pull request through review-to-pr, using Codex, Grok CLI, or Copilot CLI."
+description: "Implement an approved plan in a Git worktree, verify it, and publish a reviewed pull request through review-to-pr, using Codex, Grok CLI, Copilot CLI, or Antigravity."
 ---
 
 # Worktree Ship
