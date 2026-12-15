@@ -1,6 +1,6 @@
 ---
 name: task-report
-description: Publish a completed task's debrief as a Codex.ai Artifact — outcome verdict, decisions made, verification evidence, review-priority file map, mechanically-rendered diffs, and copy-as-prompt follow-ups. Trigger on /task-report or when the user asks to summarize what you did, show what changed in this task/session, make a report/debrief/recap/handoff of the work, or review completed work — even phrased casually ("show me what you changed", "wrap this up as a report"). Do NOT use for a quick factual question about one file or change (answer in prose), for reviewing code for bugs (that's code review), or for plans awaiting approval (that's plan-to-artifact).
+description: Publish a completed task's debrief as a review artifact or local HTML page — outcome verdict, decisions made, verification evidence, review-priority file map, mechanically-rendered diffs, and copy-as-prompt follow-ups. Trigger on /task-report or when the user asks to summarize what you did, show what changed in this task/session, make a report/debrief/recap/handoff of the work, or review completed work — even phrased casually ("show me what you changed", "wrap this up as a report"). Do NOT use for a quick factual question about one file or change (answer in prose), for reviewing code for bugs (that's code review), or for plans awaiting approval (that's plan-to-artifact).
 ---
 
 # task-report
@@ -82,7 +82,7 @@ Read the script's stdout summary and sanity-check it (file count plausible? sect
 - **Identity**: file `report-<task-slug>.html`, favicon `🧾` always, title stable across republishes. One artifact per *task*, not per session. Before minting a new slug, check the scratchpad for an existing `report-*.html` for this task and reuse the path — same path = same URL. Pass a `label` per publish (`v1`, `v2-after-fixes`).
 - **Cross-session updates**: scratchpad paths don't survive sessions; to update an earlier session's report, ask for its artifact URL and pass it as the Artifact tool's `url` parameter — otherwise you'll silently mint a duplicate.
 - **Staleness**: more work on the same task after publishing → rebuild and republish with a bumped label before ending the turn. A report that says otherwise than the tree is worse than none.
-- **Fallback ladder**: Artifact tool unavailable or publish fails → send the HTML via SendUserFile with `display: 'render'` → bare CLI, print the path. Local-HTML is also a *choosable* mode: publishing ships diff content to Codex.ai, so if the operator asks for a local/private report, skip the Artifact tool deliberately.
+- **Fallback ladder**: Artifact tool unavailable or publish fails → send the HTML via the harness's file-render tool if available → bare CLI, print the path. Local-HTML is also a *choosable* mode: hosted publishing uploads diff content externally, so if the operator asks for a local/private report, skip hosted publishing deliberately.
 
 ## Scaling and task-type shape
 

@@ -47,7 +47,7 @@ For example:
 - Plan executors are `agy` (where auto is available), `grok`, `codex`, `copilot`, or `claude`. `/delegate-plan status` checks a running delegation. `/delegate-plan` alone stops at verified, uncommitted changes; `/worktree-ship` has the current session implement instead. Personal defaults (model, effort, `max_resumes`) go in `~/.config/delegate-plan/config.json`.
 - `review-to-pr` runs `/code-review --fix` in a subagent with no session history, so there's no `/clear` and no second session. `--model <m>` picks the reviewer's model (default: the session's) and `--level` the review level (default `high`).
 - `/worktree-ship` ends with `review-to-pr`; `/worktree-ship --no-worktree` implements in the current checkout instead of a worktree.
-- In Codex, Grok CLI, and Copilot CLI, the review runs read-only in a separate CLI process: the host's own CLI by default, or another with `--reviewer claude|codex|grok|copilot`. The host checks each finding and applies the confirmed ones through `review-findings`.
+- In Codex, Grok CLI, Copilot CLI, and Antigravity, the review runs read-only in a separate CLI process: the host's own CLI by default, or another with `--reviewer claude|codex|grok|copilot|agy`. The host checks each finding and applies the confirmed ones through `review-findings`.
 - On a Codex host the reviewer command needs escalated permissions. With a private repository, Codex's automatic approval (`codex --approve-for-me`) refuses to send the diff to the reviewer unless your request approves it.
 - `copilot -p` reads only the working directory, so launch it with `--add-dir` for the installed skills directory.
 - Nothing here merges; an open PR still needs review.
@@ -56,13 +56,13 @@ Already have the changes? Use `/commit`, `/commit-push`, `/commit-open-pr`, or `
 
 ## Hosts
 
-Invoke skills as `/name` in Claude Code and Copilot CLI, or `$name` in Codex and Grok CLI.
+Invoke skills as `/name` in Claude Code, Copilot CLI, and Antigravity, or `$name` in Codex and Grok CLI.
 
 - **Claude Code only:** `delegate`, `plan-pipeline`, `delegate-plan`, `delegate-plan-review`, `delegate-ship`. Targets include Codex, Grok, Copilot, Antigravity and Claude. See the capability notes for workflow restrictions.
 - **Separate instructions per host:** `worktree-ship`, `review-to-pr`, `plan-to-artifact`, `task-report`, `probe`, `wrap`.
 - Other skills share instructions but depend on the host's tools. The installer does not enforce these limits.
 
-In Codex, Grok CLI, or Copilot CLI: `tackle-task`, draft a plan, `final-plan-check`, then `worktree-ship`.
+In Codex, Grok CLI, Copilot CLI, or Antigravity: `tackle-task`, draft a plan, `final-plan-check`, then `worktree-ship`.
 
 ## Project and user sections
 

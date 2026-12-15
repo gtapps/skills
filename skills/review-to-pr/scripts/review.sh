@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# review-to-pr reviewer driver for the Codex, Grok CLI and Copilot CLI hosts.
+# review-to-pr reviewer driver for the Codex, Grok CLI, Copilot CLI and Antigravity hosts.
 #
 # Usage: review.sh <reviewer> <base-ref> <findings-out> <log> [--model <m>] [--level <l>]
-#   reviewer: claude | codex | grok | copilot
+#   reviewer: claude | codex | grok | copilot | agy
 #   base-ref: the comparison ref, e.g. origin/main; the review covers <base-ref>...HEAD
 #   --level:  the /code-review level, used by the claude reviewer only (default high)
 #
@@ -13,9 +13,10 @@
 # A zero exit with an empty findings file is reported as exit 1.
 #
 # Commands and read-only postures verified 2026-09-25 (codex-cli 0.157.0, grok 1.0.41,
-# Copilot CLI 1.0.82, Claude Code 2.1.282): each reviewed main...HEAD without touching the
-# tree. See ~/.agents/probe-results/cross-host-reviewer-cli-feasibility.md.
-# delegate-plan-review/scripts/review.sh drives the same CLIs read-only for plan reviews.
+# Copilot CLI 1.0.82, Claude Code 2.1.282) and 2026-12-15 (agy 1.5.31, grok 1.0.112): each
+# reviewed main...HEAD without touching the tree. See
+# ~/.agents/probe-results/cross-host-reviewer-cli-feasibility.md.
+# delegate/scripts/drivers.py drives the same CLIs for Claude Code delegations.
 # Skills install independently, so each keeps its own copy: change a CLI posture in both.
 set -uo pipefail
 
@@ -70,6 +71,20 @@ case "$R" in
       --allow-tool 'shell(git log:*)' --allow-tool 'shell(git diff:*)' --allow-tool 'shell(git show:*)' \
       ${args[@]+"${args[@]}"} > "$OUT" 2> "$LOG" < /dev/null
     rc=$?
+    ;;
+  agy)
+    JF="$(mktemp)"
+    args=(); [ -n "$MODEL" ] && args+=(--model "$MODEL")
+    AGY_SETTINGS='{"agentMode":"","toolPermission":"request-review","enableTerminalSandbox":false,"permissions":{"allow":["read_file(*)","command(git diff)","command(git log)","command(git show)","command(git status)","command(git grep)","command(git ls-files)","command(git rev-parse)","command(git merge-base)","command(rg)","command(grep)","command(ls)","command(cat)","command(head)","command(tail)","command(wc)"],"deny":["write_file(*)","mcp(*)"]}}'
+    AGY_PROMPT="$PROMPT Use read_file and read-only git/rg/grep/ls/cat/head/tail/wc commands only."
+    # Keep JSON stdout separate from stderr so CLI notices never break jq parsing.
+    agy --disable-slash-commands --settings "$AGY_SETTINGS" --output-format json \
+      ${args[@]+"${args[@]}"} -p "$AGY_PROMPT" > "$JF" 2> "$LOG" < /dev/null
+    rc=$?
+    text=$(jq -r 'select(.status == "SUCCESS") | .response // empty' "$JF" 2>/dev/null)
+    [ -n "$text" ] && printf '%s\n' "$text" > "$OUT"
+    cat "$JF" >> "$LOG"
+    rm -f "$JF"
     ;;
   *)
     echo "REVIEW_DONE reviewer=$R exit=2 findings=$OUT log=$LOG"

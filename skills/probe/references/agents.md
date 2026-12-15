@@ -1,6 +1,6 @@
 ---
 name: probe
-description: "Consult shared Claude Code probe results or test its harness behavior through a real interactive Claude session in tmux, driven by Codex, Grok CLI, or Copilot CLI. Excludes tests of those outer CLIs and application tests."
+description: "Consult shared Claude Code probe results or test its harness behavior through a real interactive Claude session in tmux, driven by Codex, Grok CLI, Copilot CLI, or Antigravity. Excludes tests of those outer CLIs and application tests."
 ---
 
 # Probe
