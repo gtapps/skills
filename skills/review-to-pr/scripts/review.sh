@@ -75,8 +75,8 @@ case "$R" in
   agy)
     JF="$(mktemp)"
     args=(); [ -n "$MODEL" ] && args+=(--model "$MODEL")
-    AGY_SETTINGS='{"agentMode":"","toolPermission":"request-review","enableTerminalSandbox":false,"permissions":{"allow":["read_file(*)","command(git diff)","command(git log)","command(git show)","command(git status)","command(git grep)","command(git ls-files)","command(git rev-parse)","command(git merge-base)","command(rg)","command(grep)","command(ls)","command(cat)","command(head)","command(tail)","command(wc)"],"deny":["write_file(*)","mcp(*)"]}}'
-    AGY_PROMPT="$PROMPT Use read_file and read-only git/rg/grep/ls/cat/head/tail/wc commands only."
+    AGY_SETTINGS='{"agentMode":"","toolPermission":"request-review","enableTerminalSandbox":false,"permissions":{"allow":["read_file(*)","command(git diff)","command(git log)","command(git show)","command(git status)","command(git grep)","command(git ls-files)","command(git rev-parse)","command(git merge-base)","command(git branch)","command(git rev-list)","command(rg)","command(grep)","command(ls)","command(cat)","command(head)","command(tail)","command(wc)","command(sort)","command(uniq)","command(cut)","command(tr)","command(nl)","command(echo)","command(printf)","command(pwd)"],"deny":["write_file(*)","mcp(*)"]}}'
+    AGY_PROMPT="$PROMPT Use only read_file and read-only git/rg/grep/ls/cat/head/tail/wc/sort/uniq/cut/tr/nl/echo/printf/pwd commands; any other shell command aborts headless review."
     # Keep JSON stdout separate from stderr so CLI notices never break jq parsing.
     agy --disable-slash-commands --settings "$AGY_SETTINGS" --output-format json \
       ${args[@]+"${args[@]}"} -p "$AGY_PROMPT" > "$JF" 2> "$LOG" < /dev/null
