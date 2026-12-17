@@ -6,7 +6,9 @@ import unittest
 SKILLS = Path(__file__).resolve().parents[2] / "skills"
 OLD = {"delegate-plan", "delegate-plan-review", "delegate-ship",
        "worktree-ship", "review-to-pr", "plan-pipeline"}
-NEW = {"t3-" + name for name in OLD} | {"t3-tackle-issues"}
+NEW = {"t3-" + name for name in OLD} | {"t3-tackle-issues", "t3-delegate"}
+CALLERS = {"t3-delegate-plan", "t3-delegate-ship", "t3-delegate-plan-review",
+           "t3-review-to-pr", "t3-tackle-issues"}
 
 
 class Packages(unittest.TestCase):
@@ -32,10 +34,8 @@ class Packages(unittest.TestCase):
                     if "://" in link:
                         continue
                     target = (doc.parent / link).resolve()
-                    if name == "t3-tackle-issues" and target in {
-                        SKILLS / "tackle-task/SKILL.md",
-                        SKILLS / "t3-delegate-plan/references/dispatch.md",
-                    }:
+                    if ((name in CALLERS and target == SKILLS / "t3-delegate/SKILL.md")
+                            or (name == "t3-tackle-issues" and target == SKILLS / "tackle-task/SKILL.md")):
                         self.assertEqual(doc, package)
                     else:
                         self.assertIn(package.parent.resolve(), target.parents)
@@ -45,4 +45,10 @@ class Packages(unittest.TestCase):
         for name in ("t3-review-to-pr", "t3-worktree-ship", "t3-delegate-ship"):
             self.assertIn("--no-fix", (SKILLS / name / "SKILL.md").read_text())
         self.assertIn("Opus at high", (SKILLS / "t3-delegate-ship/SKILL.md").read_text())
-        self.assertTrue((SKILLS / "t3-delegate-plan/references/dispatch.md").is_file())
+
+    def test_shared_dispatch(self):
+        for name in CALLERS:
+            self.assertIn("](../t3-delegate/SKILL.md)", (SKILLS / name / "SKILL.md").read_text(), name)
+        entry = (SKILLS / "t3-delegate/SKILL.md").read_text()
+        for procedure in ("dispatch", "completion"):
+            self.assertIn(f"](references/{procedure}.md)", entry)

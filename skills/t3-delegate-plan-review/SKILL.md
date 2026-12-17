@@ -6,7 +6,7 @@ argument-hint: "[--verify] [plan] [with @model]"
 
 # Independent design or handoff review
 
-Resolve the intended plan from an explicit file or concrete draft. Preserve its exact bytes and identify the revision and repository. Use a fresh native reviewer when supported, or check orchestrator_capabilities then delegate_task for cross-provider or isolated review. Honor the requested model and effort. A review role is not a read-only sandbox. Stop if required controls cannot be enforced. Never send planning history, earlier critiques or desired answers. Include the verbatim plan last, with this brief:
+Resolve the intended plan from an explicit file or concrete draft. Preserve its exact bytes and identify the revision and repository. For cross-provider or isolated review use [t3-delegate](../t3-delegate/SKILL.md) with a fresh worker. Otherwise use a fresh native reviewer when supported. Honor the requested model and effort. A review role is not a read-only sandbox. Stop if required controls cannot be enforced. Never send planning history, earlier critiques or desired answers. Include the verbatim plan last, with this brief:
 
 > Read the repository without editing. Try to disprove the diagnosis and design a simpler solution at the layer that owns the behavior. Challenge duplicated orchestration. Cite real paths and lines and label external assumptions unverified. Return six sections covering premise, problems, best design, tradeoffs, exact files and regression tests, and verdict.
 
