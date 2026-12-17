@@ -58,6 +58,8 @@ An empty range means there is nothing to publish. Stop rather than inventing a c
 
    Compare the full diff with the intent from the available request, issue or approved plan. Reuse the host’s comparison when it covers the same diff and intent. If only the diff is available, label inferred intent. Name affected downstream consumers, what changes for them, what must stay unchanged, and material pros and cons. Flag scope deviations, consequential unknowns and unmeasured benefits without presenting predictions as results. Use the repository template and caller-supplied sections once, including any blast-radius analysis. Keep local changes inline; expand only where consequences warrant it. No separate review required.
 
+   Make the body's first line `Intent: <one plain sentence: what changes for its users and why>`, from that comparison; no file names or code identifiers. Chat tools read this line verbatim.
+
 5. State tests honestly. Add Closes #N only for a known issue.
 6. When the change has a real behavioral before/after, or the plan weighed and picked between options, read the available `delta-diagrams` skill and include its ASCII before/after or decision-tree in the body. Skip this for trivial/mechanical changes.
 7. Write the body to a temporary Markdown file using the file-editing tool; use gh pr create --body-file so Markdown survives intact.
