@@ -153,3 +153,39 @@ Each `skills/<name>/SKILL.md` is the entrypoint; scripts, references, and assets
 </details>
 
 Bundled license files and font notices stay with their assets. The repository has no overall license.
+
+## T3 Code (opt-in)
+
+The six `t3-*` skills are an independent development workflow. Existing commands and standalone CLI delegation keep working without T3. Install the T3 family and its companion skills for the providers doing the work. For example, from this checkout:
+
+```sh
+npx skills add . --agent codex --global --skill \
+  t3-plan-pipeline t3-delegate-plan-review t3-delegate-plan t3-delegate-ship \
+  t3-worktree-ship t3-review-to-pr plan-implementation final-plan-check \
+  review-findings simplify commit open-pr delta-diagrams
+```
+
+Install grilling separately for the planning pipeline. Repeat for Claude Code with `--agent claude-code` and omit simplify to use the bundled version. Restart the provider session after installation. Use [T3's skill picker](https://t3.codes/docs/composer) and select available reviewer or executor models by [mention](https://t3.codes/docs/subagents).
+
+| Example | Outcome |
+| --- | --- |
+| `$t3-plan-pipeline` | Ground a proposal, review and request approval |
+| `$t3-delegate-plan-review --verify` | Check an independent critique against the repository |
+| `$t3-delegate-plan` | Leave verified changes unstaged in an isolated checkout |
+| `$t3-delegate-ship` | Supervise delivery by another worker with Opus high review by default |
+| `$t3-worktree-ship` | Implement and deliver from the assigned thread |
+| `$t3-review-to-pr high with @opus` | Review finished work, apply verified fixes and publish eligible changes |
+
+Supply the approved plan explicitly. All three shipping commands accept `--no-fix` to leave review fixes unapplied. Blocking findings prevent ready publication. Use the provider's own review command for a report without shipping.
+
+### Validation and prerequisites
+
+Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authorized T3 forge tools. Outside residents need [external T3 access](https://t3.codes/docs/outside-agents) and an eligible helper workspace. A relay chat alone cannot supply an independent reviewer.
+
+| Route | Evidence and limits |
+| --- | --- |
+| Offline fixtures | Run `python3 -B -m unittest discover -v -s tests/t3` for packaging and verification checks |
+| T3 0.1.16 isolated Codex worker | Verified distinct checkout at parent SHA, untracked handoff visible to owner and stop on missing anchor |
+| Provider review and delivery | Native invocation, isolated fix recovery, cancellation, external resident supervision and remote publication still need live validation before relying on them |
+
+To remove this route, uninstall only the six prefixed skills. If retiring the original development workflows instead, keep the independent companions above and general-purpose delegate.
