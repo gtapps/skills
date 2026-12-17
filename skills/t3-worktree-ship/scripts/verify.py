@@ -56,13 +56,22 @@ def evidence(root, base):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
-    parser.add_argument("digest")
-    parser.add_argument("checkout", type=Path)
-    parser.add_argument("base")
-    parser.add_argument("--implementation-only", action="store_true")
+    parser.add_argument("digest", nargs="?")
+    parser.add_argument("checkout", type=Path, nargs="?")
+    parser.add_argument("base", nargs="?")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--implementation-only", action="store_true")
+    mode.add_argument("--check-plan", action="store_true", help="validate syntax without execution")
     args = parser.parse_args()
-    root = args.checkout.resolve()
     data = args.plan.read_bytes()
+    if args.check_plan:
+        if args.digest is not None:
+            parser.error("--check-plan takes only the plan path")
+        commands(data.decode())
+        return 0
+    if args.base is None:
+        parser.error("verification requires digest, checkout and base")
+    root = args.checkout.resolve()
     if hashlib.sha256(data).hexdigest() != args.digest:
         raise ValueError("plan digest mismatch")
     rows = commands(data.decode())

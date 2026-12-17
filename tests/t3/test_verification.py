@@ -41,6 +41,17 @@ class Verification(unittest.TestCase):
         self.assertEqual(result.returncode == 0, ok, result)
         return result.stdout
 
+    def test_check_plan_never_executes(self):
+        plan = PLAN.replace("test -f ready", "touch sentinel")
+        for extra, expected in [("", 0), ("```text\noutput\n```\n", 1)]:
+            self.plan.write_text(plan + extra)
+            result = subprocess.run(
+                [sys.executable, str(VERIFY), "--check-plan", str(self.plan)],
+                cwd=self.root, capture_output=True
+            )
+            self.assertEqual(result.returncode, expected, result)
+            self.assertFalse((self.root / "sentinel").exists())
+
     def test_untracked(self):
         output = self.check(ok=True)
         self.assertEqual(json.loads(output.splitlines()[0])["files"], ["ready"])

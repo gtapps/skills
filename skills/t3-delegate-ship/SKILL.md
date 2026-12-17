@@ -6,7 +6,7 @@ argument-hint: "[plan] [executor @model] [review with @model] [--no-fix]"
 
 # Delegate delivery
 
-Confirm approval and publication authority, clean grounded HEAD, explicit frozen plan, SHA-256, steps, closing commands and live gates. Stop in plan mode or on ambiguous ownership. Resolve the executor independently of the reviewer. Default to **Claude Opus at high effort** for review even with a different executor. Honor explicit overrides. Stop if unavailable.
+Confirm approval and publication authority, clean grounded HEAD, explicit frozen plan, SHA-256, steps, closing commands and live gates. Validate the frozen plan with python3 <installed-t3-worktree-ship>/scripts/verify.py --check-plan <plan> before dispatch. Stop in plan mode or on ambiguous ownership. Resolve the executor independently of the reviewer. Default to **Claude Opus at high effort** for review even with a different executor. Honor explicit overrides. Stop if unavailable.
 
 Read references/dispatch.md in the installed t3-delegate-plan package. Use only its dispatch procedure. Launch one shipping worker with the assigned checkout and the following contract:
 
