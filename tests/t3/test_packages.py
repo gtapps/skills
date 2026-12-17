@@ -41,6 +41,16 @@ class Packages(unittest.TestCase):
                         self.assertIn(package.parent.resolve(), target.parents)
                     self.assertTrue(target.is_file(), link)
 
+    def test_issue_delegation_routes(self):
+        issues = (SKILLS / "t3-tackle-issues/SKILL.md").read_text()
+        inside, outside = issues.split("- Outside T3,", 1)
+        self.assertIn("delegate_task", inside)
+        self.assertIn("shared isolation", inside)
+        self.assertIn("t3_thread_launch", outside)
+        self.assertIn('"type":"root"', outside)
+        self.assertNotIn("delegate_task", outside)
+        self.assertIn("one combined report", outside)
+
     def test_delivery_defaults(self):
         for name in ("t3-review-to-pr", "t3-worktree-ship", "t3-delegate-ship"):
             self.assertIn("--no-fix", (SKILLS / name / "SKILL.md").read_text())
