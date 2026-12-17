@@ -1,0 +1,42 @@
+from pathlib import Path
+import re
+import unittest
+
+
+SKILLS = Path(__file__).resolve().parents[2] / "skills"
+OLD = {"delegate-plan", "delegate-plan-review", "delegate-ship",
+       "worktree-ship", "review-to-pr", "plan-pipeline"}
+NEW = {"t3-" + name for name in OLD}
+
+
+class Packages(unittest.TestCase):
+    def test_inventory(self):
+        self.assertEqual({p.name for p in SKILLS.glob("t3-*")}, NEW)
+        for name in NEW:
+            text = (SKILLS / name / "SKILL.md").read_text()
+            self.assertTrue(text.startswith(f"---\nname: {name}\ndescription: "))
+            self.assertIn("\n---\n", text)
+
+    def test_independent_installations(self):
+        for package in SKILLS.glob("*/SKILL.md"):
+            name = package.parent.name
+            forbidden = OLD if name in NEW else NEW
+            names = "|".join(map(re.escape, sorted(forbidden)))
+            for doc in package.parent.rglob("*.md"):
+                text = doc.read_text()
+                self.assertNotRegex(text, rf"(?<![\w-])(?:{names})(?![\w-])", str(doc))
+                if name not in NEW:
+                    continue
+                self.assertNotRegex(text, r"delegate\.py|drivers\.py|review\.sh|delegate-runs")
+                for link in re.findall(r"\]\(([^)#]+)\)", text):
+                    if "://" in link:
+                        continue
+                    target = (doc.parent / link).resolve()
+                    self.assertIn(package.parent.resolve(), target.parents)
+                    self.assertTrue(target.is_file(), link)
+
+    def test_delivery_defaults(self):
+        for name in ("t3-review-to-pr", "t3-worktree-ship", "t3-delegate-ship"):
+            self.assertIn("--no-fix", (SKILLS / name / "SKILL.md").read_text())
+        self.assertIn("Opus at high", (SKILLS / "t3-delegate-ship/SKILL.md").read_text())
+        self.assertTrue((SKILLS / "t3-delegate-plan/references/dispatch.md").is_file())
