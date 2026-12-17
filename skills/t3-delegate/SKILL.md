@@ -6,6 +6,8 @@ argument-hint: "[outcome] [with @model] [effort]"
 
 # Delegate an outcome
 
+Outside T3, check [resident setup](references/setup.md) when connecting or troubleshooting.
+
 Use this procedure for a direct assignment or as the transport for a specialized skill. Preserve the caller's brief, approval gates, reviewer independence, verification and publication limits. Delegation alone grants no permission to edit, publish or delegate further.
 
 1. Keep the original task, requester and reply route with the owner. Define the expected result and an independent acceptance check for each assignment. Resolve any ambiguity affecting authority or scope before launch.

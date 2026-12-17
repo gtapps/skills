@@ -183,7 +183,7 @@ Supply the approved plan explicitly. All three shipping commands accept `--no-fi
 
 ### Validation and prerequisites
 
-Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authorized T3 forge tools. Outside residents need [external T3 access](https://t3.codes/docs/outside-agents) and an eligible helper workspace. A relay chat alone cannot supply an independent reviewer.
+Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authorized T3 forge tools. Follow the [resident setup guide](skills/t3-delegate/references/setup.md) for host and Docker connectivity. Outside residents need [external T3 access](https://t3.codes/docs/outside-agents) and an eligible helper workspace. A relay chat alone cannot supply an independent reviewer.
 
 | Route | Evidence and limits |
 | --- | --- |
