@@ -156,10 +156,11 @@ Bundled license files and font notices stay with their assets. The repository ha
 
 ## T3 Code (opt-in)
 
-The six `t3-*` skills are an independent development workflow. Existing commands and standalone CLI delegation keep working without T3. Install the T3 family and its companion skills for the providers doing the work. For example, from this checkout:
+The `t3-*` skills form an independent development workflow. Existing commands and standalone CLI delegation keep working without T3. Install the T3 family and its companion skills for the providers doing the work. For example, from this checkout:
 
 ```sh
 npx skills add . --agent codex --global --skill \
+  t3-tackle-issues tackle-task \
   t3-plan-pipeline t3-delegate-plan-review t3-delegate-plan t3-delegate-ship \
   t3-worktree-ship t3-review-to-pr plan-implementation final-plan-check \
   review-findings simplify commit open-pr delta-diagrams
@@ -169,6 +170,7 @@ Install grilling separately for the planning pipeline. Repeat for Claude Code wi
 
 | Example | Outcome |
 | --- | --- |
+| [`$t3-tackle-issues`](skills/t3-tackle-issues/SKILL.md) | Compare read-only investigations of gtapps/hermitd issues from the core checkout |
 | `$t3-plan-pipeline` | Ground a proposal, review and request approval |
 | `$t3-delegate-plan-review --verify` | Check an independent critique against the repository |
 | `$t3-delegate-plan` | Leave verified changes unstaged in an isolated checkout |
