@@ -171,7 +171,7 @@ Install grilling separately for the planning pipeline. Repeat for Claude Code wi
 | Example | Outcome |
 | --- | --- |
 | [`$t3-delegate`](skills/t3-delegate/SKILL.md) | Delegate an outcome, verify the return and report in the original conversation |
-| [`$t3-tackle-issues`](skills/t3-tackle-issues/SKILL.md) | Compare read-only investigations of gtapps/hermitd issues from the core checkout |
+| [`$t3-tackle-issues`](skills/t3-tackle-issues/SKILL.md) | Compare read-only Hermitd issues from a T3 Core thread or an authorized outside resident |
 | `$t3-plan-pipeline` | Ground a proposal, review and request approval |
 | `$t3-delegate-plan-review --verify` | Check an independent critique against the repository |
 | `$t3-delegate-plan` | Leave verified changes unstaged in an isolated checkout |
