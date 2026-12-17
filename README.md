@@ -190,4 +190,4 @@ Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authoriz
 | T3 0.1.16 isolated Codex worker | Verified distinct checkout at parent SHA, untracked handoff visible to owner and stop on missing anchor |
 | Provider review and delivery | Native invocation, isolated fix recovery, cancellation, external resident supervision and remote publication still need live validation before relying on them |
 
-To remove this route, uninstall only the six prefixed skills. If retiring the original development workflows instead, keep the independent companions above and general-purpose delegate.
+To remove this route, uninstall only the `t3-*` skills. If retiring the original development workflows instead, keep the independent companions above and general-purpose delegate.
