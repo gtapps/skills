@@ -1,6 +1,6 @@
 ---
 name: t3-delegate-ship
-description: From a T3 orchestrator or authorized outside resident, dispatch full reviewed delivery of an approved plan to a T3 worker. Requires t3-delegate-plan and t3-worktree-ship.
+description: From a T3 orchestrator or authorized outside resident, dispatch full reviewed delivery of an approved plan to a T3 worker. Requires t3-delegate and t3-worktree-ship.
 argument-hint: "[plan] [executor @model] [review with @model] [--no-fix]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[plan] [executor @model] [review with @model] [--no-fix]"
 
 Confirm approval and publication authority, clean grounded HEAD, explicit frozen plan, SHA-256, steps, closing commands and live gates. Validate the frozen plan with python3 <installed-t3-worktree-ship>/scripts/verify.py --check-plan <plan> before dispatch. Stop in plan mode or on ambiguous ownership. Resolve the executor independently of the reviewer. Default to **Claude Opus at high effort** for review even with a different executor. Honor explicit overrides. Stop if unavailable.
 
-Read references/dispatch.md in the installed t3-delegate-plan package. Use only its dispatch procedure. Launch one shipping worker with the assigned checkout and the following contract:
+Use [t3-delegate](../t3-delegate/SKILL.md) to launch and follow one isolated shipping worker with the assigned checkout and the following contract:
 
 - Run t3-worktree-ship there through publication. Reuse the assigned checkout. Explicitly authorize independent review and verification subagents. Pass the reviewer policy, automatic verified fixes unless --no-fix, authorized push scope and reporting route.
 - Require an independent check of the actual final candidate before push. Report the verification table, scope and step coverage, live gates, protocol smoke where applicable, reviewer findings, dispositions, blast radius, PR URL, head SHA and outstanding decisions. No merge or child PR watch.
