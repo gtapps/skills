@@ -156,10 +156,11 @@ Bundled license files and font notices stay with their assets. The repository ha
 
 ## T3 Code (opt-in)
 
-The six `t3-*` skills are an independent development workflow. Existing commands and standalone CLI delegation keep working without T3. Install the T3 family and its companion skills for the providers doing the work. For example, from this checkout:
+The `t3-*` skills form an independent development workflow. Existing commands and standalone CLI delegation keep working without T3. Install the T3 family and its companion skills for the providers doing the work. For example, from this checkout:
 
 ```sh
 npx skills add . --agent codex --global --skill \
+  t3-tackle-issues tackle-task \
   t3-plan-pipeline t3-delegate-plan-review t3-delegate-plan t3-delegate-ship \
   t3-worktree-ship t3-review-to-pr plan-implementation final-plan-check \
   review-findings simplify commit open-pr delta-diagrams
@@ -169,6 +170,7 @@ Install grilling separately for the planning pipeline. Repeat for Claude Code wi
 
 | Example | Outcome |
 | --- | --- |
+| [`$t3-tackle-issues`](skills/t3-tackle-issues/SKILL.md) | Compare read-only investigations of gtapps/hermitd issues from the core checkout |
 | `$t3-plan-pipeline` | Ground a proposal, review and request approval |
 | `$t3-delegate-plan-review --verify` | Check an independent critique against the repository |
 | `$t3-delegate-plan` | Leave verified changes unstaged in an isolated checkout |
@@ -188,4 +190,4 @@ Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authoriz
 | T3 0.1.16 isolated Codex worker | Verified distinct checkout at parent SHA, untracked handoff visible to owner and stop on missing anchor |
 | Provider review and delivery | Native invocation, isolated fix recovery, cancellation, external resident supervision and remote publication still need live validation before relying on them |
 
-To remove this route, uninstall only the six prefixed skills. If retiring the original development workflows instead, keep the independent companions above and general-purpose delegate.
+To remove this route, uninstall only the `t3-*` skills. If retiring the original development workflows instead, keep the independent companions above and general-purpose delegate.

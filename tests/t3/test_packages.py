@@ -6,7 +6,7 @@ import unittest
 SKILLS = Path(__file__).resolve().parents[2] / "skills"
 OLD = {"delegate-plan", "delegate-plan-review", "delegate-ship",
        "worktree-ship", "review-to-pr", "plan-pipeline"}
-NEW = {"t3-" + name for name in OLD}
+NEW = {"t3-" + name for name in OLD} | {"t3-tackle-issues"}
 
 
 class Packages(unittest.TestCase):
@@ -32,7 +32,13 @@ class Packages(unittest.TestCase):
                     if "://" in link:
                         continue
                     target = (doc.parent / link).resolve()
-                    self.assertIn(package.parent.resolve(), target.parents)
+                    if name == "t3-tackle-issues" and target in {
+                        SKILLS / "tackle-task/SKILL.md",
+                        SKILLS / "t3-delegate-plan/references/dispatch.md",
+                    }:
+                        self.assertEqual(doc, package)
+                    else:
+                        self.assertIn(package.parent.resolve(), target.parents)
                     self.assertTrue(target.is_file(), link)
 
     def test_delivery_defaults(self):
