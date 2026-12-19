@@ -175,7 +175,7 @@ Install grilling separately for the planning pipeline. Repeat for Claude Code wi
 | `$t3-plan-pipeline` | Ground a proposal, review and request approval |
 | `$t3-delegate-plan-review --verify` | Check an independent critique against the repository |
 | `$t3-delegate-plan` | Leave verified changes unstaged in an isolated checkout |
-| `$t3-delegate-ship` | Supervise delivery by another worker with Opus high review by default |
+| `$t3-delegate-ship` | Delegate implementation, then verify and publish from the parent with Opus high review by default |
 | `$t3-worktree-ship` | Implement and deliver from the assigned thread |
 | `$t3-review-to-pr high with @opus` | Review finished work, apply verified fixes and publish eligible changes |
 

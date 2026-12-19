@@ -36,6 +36,7 @@ and print its `<exit>  <command>` table verbatim. Every row comes from the plan'
 **4. Review and publish.** Invoke `review-to-pr --level high --model opus`. The executor may be a lower-effort or non-Claude harness, so the review runs on Opus whatever the session model is. Hand it:
 - the goal line from step 1 (review-to-pr prints none of its own);
 - `bash <delegate-plan-skill-dir>/scripts/verify.sh <run-dir>` as its verification command (plus the smoke below, when the plan names a protocol), with the step 3 table as its pre-review run;
+- any independent recheck or full review requirement for review-to-pr to apply under its review scope rules,
 - the approved intent, protected behavior and any observed deviations for the host's post-review comparison;
 - the section below as an extra PR body section. Use it for downstream reporting in open-pr rather than repeating the impact elsewhere.
 

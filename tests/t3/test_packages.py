@@ -7,7 +7,7 @@ SKILLS = Path(__file__).resolve().parents[2] / "skills"
 OLD = {"delegate-plan", "delegate-plan-review", "delegate-ship",
        "worktree-ship", "review-to-pr", "plan-pipeline"}
 NEW = {"t3-" + name for name in OLD} | {"t3-tackle-issues", "t3-delegate"}
-CALLERS = {"t3-delegate-plan", "t3-delegate-ship", "t3-delegate-plan-review",
+CALLERS = {"t3-delegate-plan", "t3-delegate-plan-review",
            "t3-review-to-pr", "t3-tackle-issues"}
 
 
@@ -55,6 +55,27 @@ class Packages(unittest.TestCase):
         for name in ("t3-review-to-pr", "t3-worktree-ship", "t3-delegate-ship"):
             self.assertIn("--no-fix", (SKILLS / name / "SKILL.md").read_text())
         self.assertIn("Opus at high", (SKILLS / "t3-delegate-ship/SKILL.md").read_text())
+
+    def test_parent_shipping(self):
+        ship = (SKILLS / "t3-delegate-ship/SKILL.md").read_text()
+        self.assertLess(ship.index("Invoke t3-delegate-plan"), ship.index("Invoke t3-review-to-pr"))
+        self.assertNotIn("Run t3-worktree-ship there through publication", ship)
+        self.assertNotIn("](../t3-delegate/SKILL.md)", ship)
+        worker = (SKILLS / "t3-delegate-plan/SKILL.md").read_text()
+        self.assertIn("Never stage, commit, push", worker)
+        self.assertIn("--no-fix", worker)
+
+    def test_review_scope(self):
+        for name in ("review-to-pr", "t3-review-to-pr"):
+            review = (SKILLS / name / "SKILL.md").read_text()
+            self.assertIn("PREVIOUS_SHA...CANDIDATE_SHA", review)
+            self.assertIn("same base", review)
+            self.assertIn("full review", review)
+        for host in ("agents", "claude"):
+            route = (SKILLS / "review-to-pr/references" / (host + ".md")).read_text()
+            self.assertIn("For a required recheck", route)
+        ship = (SKILLS / "t3-worktree-ship/SKILL.md").read_text()
+        self.assertIn("t3-review-to-pr for review scope", ship)
 
     def test_shared_dispatch(self):
         for name in CALLERS:
