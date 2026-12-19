@@ -50,6 +50,7 @@ class Packages(unittest.TestCase):
             self.assertIn(marker, run)
             self.assertNotIn(marker, shared)
         self.assertNotIn("run_in_background", shared)
+        self.assertIn("T3 is the sole dispatch", run)
 
     def test_issue_delegation_routes(self):
         issues = (SKILLS / "t3-tackle-issues/SKILL.md").read_text()

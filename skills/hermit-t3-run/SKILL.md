@@ -5,7 +5,7 @@ description: Route an authorized Hermit resident assignment to T3 over external 
 
 # Run T3 work from a Hermit
 
-Only the resident routes work. Stay at the launch root. Follow /hermitd:task for intake, steering and closure. Keep the original record, card, requester and reply target with the resident. Use task notes in the open record, never direct file edits. Workers cannot route, decide, close or deliver.
+Only the resident routes work. Stay at the launch root. Use this route only when resident ownership and T3 dispatch are authorized. Stop on conflicting ownership or mandatory helper rules. Reuse the existing task or follow /hermitd:task intake through card and record creation only. T3 is the sole dispatch for this assignment. Follow task rules for decisions and closure. Keep the original record, card, requester and reply target with the resident. Use task notes in the open record, never direct file edits. Workers cannot route, decide, close or deliver.
 
 Follow [t3-delegate](../t3-delegate/SKILL.md) for dispatch and completion. Preserve project helper eligibility and checkout rules, including isolation for writers and the exact authorized Core root for read-only issue comparisons. Stop on missing authority or controls. Never substitute providers, models, options or permissions.
 
