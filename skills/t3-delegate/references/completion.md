@@ -16,6 +16,14 @@ Before promising asynchronous delivery, verify background Agent and inherited T3
 
 Track each run independently so a slow worker cannot delay another worker’s blocker. The owner can continue other work and resume on Claude's task notification. A completed waiter can report a failed worker. External clients cannot rely on T3's caller-thread wake. Without background support use a foreground wait when acceptable or report the monitoring gap.
 
+### Deferred ACP replies via hermitd-relay 0.0.6+
+
+Only the conversation owner sends these replies. Keep the original `chat_id` and use the inbound `message_id` as `reply_to` on both text replies. Once background monitoring is established, acknowledge with `final: true` to close the prompt immediately after streaming. Omit `final` for ordinary progress. On `inactive_final`, skip the acknowledgment and reserve the target for the result.
+
+After normal acknowledgment closure, send one verified result (up to 64 KiB) without `final`, even during a follow-up. Answer that follow-up separately. If the original prompt was cancelled or superseded before completion, never retry it. Include outstanding work in a new answer only when an authorized follow-up clearly continues the request.
+
+Treat `pending` as saved and `sent` as a write without proof of display. Check the conversation manually on `uncertain`. On `result_conflict`, the new text was not saved. Reconcile the existing result and never drop the target to force delivery.
+
 ## Verify and return
 
 1. On notification or restart reconcile the recorded identities with actual T3 state. Ignore stale or already delivered results. Resume monitoring through the original transport where available. Report lost access or ambiguous identity without relaunching.
