@@ -15,7 +15,7 @@ Start with the complete branch against the comparison base. Record the compariso
 
 Use the full range again for contract or shared behavior changes, upstream integration, rewritten history, unrelated edits, caller-required full review or uncertainty. Apply these rules after push reconciliation and resumed decisions too. Report each range, supported level and escalation reason.
 
-Keep the host's normal single pass unless a recheck is required. Commit each nonempty round of authorized corrections without repeating cleanup. Check addressed findings and siblings against that commit. Resolve new findings through the same procedure. When resuming open-pr, require it to return changed candidates to this workflow before retrying a rejected push. Before any push, including retries, finish required rechecks and verify the complete final commit with the required closing checks and affected session-owned live gates. Reuse only evidence for that exact candidate.
+Keep the host's normal single pass unless a caller or repository policy requires a recheck. Run only the required rounds. If another recheck remains mandatory at the caller's limit or corrections stop making progress, halt before publication and report the blocker. Commit each nonempty round of authorized corrections without repeating cleanup. Check addressed findings and siblings against that commit. Resolve new findings through the same procedure. When resuming open-pr, require it to return changed candidates to this workflow before retrying a rejected push. Before any push, including retries, finish required rechecks and verify the complete final commit with the required closing checks and affected session-owned live gates. Reuse only evidence for that exact candidate.
 
 ## Host workflow
 

@@ -1,7 +1,7 @@
 ---
 name: t3-delegate-plan
 description: Dispatch an approved implementation plan from T3 or an authorized outside T3 client. Verify the isolated result and stop before staging. Requires t3-delegate and t3-worktree-ship for verification.
-argument-hint: "[plan] [with @model]"
+argument-hint: "[plan] [with @model] [--no-fix]"
 ---
 
 # Delegate implementation only

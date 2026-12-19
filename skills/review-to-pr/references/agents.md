@@ -54,7 +54,7 @@ Before publishing, reconcile the reviewed change with available intent as descri
 ## Publish
 
 1. If the fixes changed files, commit them through the commit skill, skipping its cleanup pass: the implementation commit already had one.
-   For a required recheck, update `<review-start>` to the new HEAD and repeat Review and Apply with a new temporary directory and the review scope range start as `<comparison-ref>`. Return here for any further corrections.
+   For a required recheck, save the old `<review-start>` as `PREVIOUS_SHA` before updating `<review-start>` to the new HEAD. Repeat Review and Apply in a new temporary directory. Pass `PREVIOUS_SHA` as `<comparison-ref>` for eligible local fixes or the original comparison base for full review. Return here for any further corrections.
 2. Immediately before any push, run the repository's documented pre-push gate if it has one (a release lock, a migration, schema or changelog check). A hold means report what the gate said and don't push. Never bypass or remove a gate.
 3. Resume the open-pr skill at Phase C with the context from Phase A. It pushes, and it creates the PR or returns the one that already exists. The PR body names the reviewer CLI and model, and lists the findings with their verdicts.
 4. With any `Decisions needed` item, or an operator-owned gate still open in the plan's `## Live gates`, ask the open-pr skill for a draft PR when you resume it in step 3 (when it returns an existing PR that is not a draft, run `gh pr ready --undo <url>`) and add this section to the body:
