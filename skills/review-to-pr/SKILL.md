@@ -11,7 +11,7 @@ Keep the independent review fresh. In the host session after review and any fixe
 
 ## Review scope
 
-Start with the complete branch against the comparison base. Record the comparison base and reviewed HEAD as commit SHAs each round. For a required recheck, keep the same reviewer settings and use a fresh reviewer. Use `PREVIOUS_SHA...CANDIDATE_SHA` only when the previous reviewed commit is an ancestor reviewed against the same base and every intervening change addresses findings, siblings or related tests.
+Start with the complete branch against the comparison base. Record the full-review base SHA, actual range and reviewed HEAD each round. Substitute literal commit SHAs for the range placeholders. For a required recheck, keep the same reviewer settings and use a fresh reviewer. Use `PREVIOUS_SHA...CANDIDATE_SHA` only when the previous reviewed commit is an ancestor, its review history traces without gaps to a full review against the same base SHA, and every change since that commit addresses findings, siblings or related tests.
 
 Use the full range again for contract or shared behavior changes, upstream integration, rewritten history, unrelated edits, caller-required full review or uncertainty. Apply these rules after push reconciliation and resumed decisions too. Report each range, supported level and escalation reason.
 
