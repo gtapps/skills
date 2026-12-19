@@ -8,21 +8,7 @@
 - Confirm termination and inspect partial changes after any cancellation.
 - A timeout leaves work running. Check for pending questions, approvals and failed descendants. Surface blockers promptly. Otherwise continue the bounded wait on the same run. Never infer success from idle state or the latest message alone.
 
-## Claude Code residents using external MCP
-
-Before promising asynchronous delivery, verify background Agent and inherited T3 wait/read tools are available. Launch one Claude Code Agent per run with `run_in_background: true` and an available low-cost model such as Haiku. Give it only the thread and run IDs and this monitoring brief:
-
-> Use only t3_thread_wait and t3_thread_read. For the supplied threadId and runId, call t3_thread_wait with untilDelegatedWorkSettled: true. On timeout, check for blockers with t3_thread_read and otherwise repeat the wait on the same run. Use t3_thread_read to check the original run and any settling resultRun. Return the run's identity, status, executed model, answer and evidence or blocker. Report pending input or approval promptly. No execution, decisions, replies to workers or edits.
-
-Track each run independently so a slow worker cannot delay another worker’s blocker. The owner can continue other work and resume on Claude's task notification. A completed waiter can report a failed worker. External clients cannot rely on T3's caller-thread wake. Without background support use a foreground wait when acceptable or report the monitoring gap.
-
-### Deferred ACP replies via hermitd-relay 0.0.6+
-
-Only the conversation owner sends these replies. Keep the original `chat_id` and use the inbound `message_id` as `reply_to` on both text replies. Once background monitoring is established, acknowledge with `final: true` to close the prompt immediately after streaming. Omit `final` for ordinary progress. On `inactive_final`, skip the acknowledgment and reserve the target for the result.
-
-After normal acknowledgment closure, send one verified result (up to 64 KiB) without `final`, even during a follow-up. Answer that follow-up separately. If the original prompt was cancelled or superseded before completion, never retry it. Include outstanding work in a new answer only when an authorized follow-up clearly continues the request.
-
-Treat `pending` as saved and `sent` as a write without proof of display. Check the conversation manually on `uncertain`. On `result_conflict`, the new text was not saved. Reconcile the existing result and never drop the target to force delivery.
+Outside clients cannot rely on a caller-thread wake. Track runs independently through authorized notifications or foreground MCP waits. Report gaps before promising asynchronous delivery. Hermit residents can use the optional `hermit-t3-run` skill for monitoring and deferred replies.
 
 ## Verify and return
 
