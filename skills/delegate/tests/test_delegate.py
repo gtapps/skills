@@ -285,6 +285,16 @@ class Suite(unittest.TestCase):
                 self.call(*recover, fail=True)
             finally:
                 (self.cwd / "release").touch()
+        # The orphan keeps the executor's lock until it exits.
+        with (req.parent / "lock").open("a") as lock:
+            for _ in range(120):
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    time.sleep(0.05)
+            else:
+                self.fail("orphan did not release the run lock")
         self.call(*recover[:-1], "2", fail=True)
         self.call(*recover)
         self.call(*recover, fail=True)
