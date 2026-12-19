@@ -9,7 +9,11 @@ Before applying findings, compare each with the previous fix diff. Tag every fin
 
 If more than half are `introduced-by-fix`, report the count and recommend reducing the surface over another fix round. Keep recommendations separate from recovery hints. Hints state observed facts only, with no routing instructions.
 
-Stop automatic fixes and pause publication after two fix rounds or as soon as the same kind of defect appears twice, even within one review. Compare failure mechanisms, not wording. Show these choices and wait for the operator.
+Before adding a fallback, refusal path or routing behavior as a fix, flag it as new scope and check it against the approved intent. Hold unapproved additions for a decision.
+
+Count each occurrence once, even if several reviewers report it. Stop automatic fixes and pause publication after two fix rounds or when two independently verified occurrences share a failure mechanism, even within one review. For a repeat, name the mechanism and recommend the smallest simplification that removes it.
+
+Show these choices, recommend one by number, explain why and wait for the operator.
 
 1. Ship as is.
 2. Apply the agreed fixes once and ship without another review.
