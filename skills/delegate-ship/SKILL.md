@@ -1,6 +1,6 @@
 ---
 name: delegate-ship
-description: Claude Code only. Take an approved contract-level plan through delegate-plan (executor codex, grok, agy, copilot or a claude subagent), independent re-verification, code-review --fix, commit, and a PR with a blast-radius section, in one move. Trigger on "/delegate-ship", "delegate and ship", "grok implements then PR it", "have codex build the plan and open the PR", "have a claude subagent build it and PR it". Do NOT use for planning (plan-pipeline), for this session implementing the plan itself (worktree-ship), or for a PR from work already committed (open-pr).
+description: Claude Code only. Take an approved contract-level plan through delegate-plan (executor codex, grok, agy, copilot or a claude subagent), independent re-verification, code-review, commit, and a PR with a blast-radius section, in one move. Trigger on "/delegate-ship", "delegate and ship", "grok implements then PR it", "have codex build the plan and open the PR", "have a claude subagent build it and PR it". Do NOT use for planning (plan-pipeline), for this session implementing the plan itself (worktree-ship), or for a PR from work already committed (open-pr).
 ---
 
 # delegate-ship
@@ -17,7 +17,7 @@ Resolve `<name-skill-dir>` to the absolute installed directory of the named skil
 
 **1. Print the goal, resolve the inputs.** Print this line first so the operator can paste it:
 
-    /goal <PLAN> is shipped by delegate-ship: DELEGATE_DONE shown; the plan's Closing verification re-run by me in the worktree after the last commit (verify.sh table shown, every row exit 0); session-owned live gates run with each result shown; review-to-pr ran /code-review high --fix in an Opus subagent and re-verified; any contract change the operator accepted was recorded in the plan file; the PR URL is shown with a blast-radius section. Or this session has halted where delegate-ship requires the operator: its last message is a draft PR whose body lists Decisions needed, a contract-change question that could not be separated by file, or a red verification table, with no operator reply yet. Never reset --hard; on push rejection fetch, rebase, retest, retry. Or stop after 30 turns.
+    /goal <PLAN> is shipped by delegate-ship: DELEGATE_DONE shown; the plan's Closing verification re-run by me in the worktree after the last commit (verify.sh table shown, every row exit 0); session-owned live gates run with each result shown; review-to-pr ran /code-review high in an Opus subagent and re-verified; any contract change the operator accepted was recorded in the plan file; the PR URL is shown with a blast-radius section. Or this session has halted for the operator: its last message is a review round decision, a draft PR whose body lists Decisions needed, a contract-change question that could not be separated by file, or a red verification table, with no operator reply yet. Never reset --hard; on push rejection fetch, rebase, retest, retry. Or stop after 30 turns.
 
 The goal evaluator is binary: a halt satisfies the goal and clears it, which keeps it from pushing past a decision that belongs to the operator. So every time you halt for the operator, end the message with this goal line again, so they can re-pin it with their answer.
 

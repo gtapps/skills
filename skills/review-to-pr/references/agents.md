@@ -40,7 +40,7 @@ Run from the repository root, with `<dir>` a new temporary directory outside the
 
 ## Apply the findings
 
-Read and follow `<review-findings-skill-dir>/SKILL.md` on `<dir>/findings.md` in execution mode with "verify then fix". Apply Confirmed actions and the corrected part of Partial ones.
+Check the round rules first. For verification alone, assess and report without edits. For authorized fixes, follow `<review-findings-skill-dir>/SKILL.md` on `<dir>/findings.md` in execution mode with "verify then fix". Apply Confirmed actions and the corrected part of Partial ones.
 
 Then show `git diff --stat <review-start>` and re-run the verification commands.
 - Red after the fixes: stop with the output and the diff. The user decides whether to keep or revert.
