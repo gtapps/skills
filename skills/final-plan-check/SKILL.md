@@ -20,7 +20,7 @@ Do not call `ExitPlanMode`, and do not nudge toward exiting. Deliver the critiqu
 
 **0. Re-anchor.** Restate the user's original request in one line. In a long session the ask is buried; every scope judgment below measures against this line, not against what the plan grew into.
 
-**1. Spot-check the plan's factual claims.** A critique built on the same unread assumptions as the plan is fake confidence. For each load-bearing claim about the codebase ("`parse_range` handles X", "the config lives in Y", "there's only one caller"), verify the cheapest way, grep the symbol, read the function, count the call sites. You don't need to re-read everything; you do need to have opened the files the riskiest steps touch before writing "Looks right."
+**1. Check factual claims and contract placement.** Verify each load-bearing claim against the code. Find the symbol, read the function and count callers. Open the files behind the riskiest steps. Apply the installed [contract placement checklist](../plan-implementation/references/contract-placement.md) and report violations by step. If missing, report the check as incomplete and name the required plan-implementation skill.
 
 **2. Scope vs. the original ask.** For each plan item: did the user ask for this, or did the plan grow it? Classic drift: a bug fix that becomes a refactor of the surroundings; a one-shot script that grows config/flags/a helper module; "while we're in here" cleanup; new files where an edit would do. Cite `Simplicity First` / `Surgical Changes` from the loaded project instructions only where they directly bear, don't quote at length.
 

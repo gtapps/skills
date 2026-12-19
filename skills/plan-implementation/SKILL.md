@@ -33,7 +33,7 @@ Rejected alternatives don't vanish; they move into the decision tree (step 4) wh
 
 ## 2. Ground every anchor
 
-**A contract-level plan is only as good as its anchors.** If a named symbol has moved or never existed, the executor improvises and your plan silently degrades into a suggestion. Before writing a single step, verify the cheapest way, grep the symbol, read the function it lives in, count the call sites.
+Before drafting steps, verify symbols, read their definitions and count callers. Apply [contract placement](references/contract-placement.md) to every new rule, script call and replaced sequence.
 
 **Structural anchors resolve as a path, not a string.** A heading under a section, a key under
 a config table, a method under a class, a case under an enum: match the child under the parent
@@ -61,7 +61,7 @@ The **symbol** is authoritative for locating the work (survives drift between pl
 
 ## 3. Write steps as contracts
 
-Each step is a unit of work that ends in something provable. Three fields are mandatory, a step without them isn't a step, it's a wish. The rest render only when they carry real content; ceremonial empty fields train the executor to skim.
+End each step with something provable. Include the three mandatory fields and only useful optional fields.
 
     ### 3, Gate compaction on the token threshold
     - **Anchor:** `src/watchdog/watchdog.ts:517` → `compactIfNeeded()`
