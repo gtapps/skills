@@ -171,19 +171,22 @@ Install grilling separately for the planning pipeline. Repeat for Claude Code wi
 | Example | Outcome |
 | --- | --- |
 | [`$t3-delegate`](skills/t3-delegate/SKILL.md) | Delegate an outcome, verify the return and report in the original conversation |
-| [`$t3-tackle-issues`](skills/t3-tackle-issues/SKILL.md) | Compare read-only Hermitd issues from a T3 Core thread or an authorized outside resident |
-| `$t3-plan-pipeline` | Ground a proposal, review and request approval |
-| `$t3-delegate-plan-review --verify` | Check an independent critique against the repository |
-| `$t3-delegate-plan` | Leave verified changes unstaged in an isolated checkout |
-| `$t3-delegate-ship` | Delegate implementation, then verify and publish from the parent with Opus high review by default |
-| `$t3-worktree-ship` | Implement and deliver from the assigned thread |
-| `$t3-review-to-pr high with @opus` | Review finished work, apply verified fixes and publish eligible changes |
+| [`$t3-tackle-issues`](skills/t3-tackle-issues/SKILL.md) | Investigate open Hermitd issues without edits, summarize each verified result as it arrives, then compare dependencies and shipping order |
+| [`$t3-plan-pipeline`](skills/t3-plan-pipeline/SKILL.md) | Ground a proposal, review and request approval |
+| [`$t3-delegate-plan-review --verify`](skills/t3-delegate-plan-review/SKILL.md) | Check an independent critique against the repository |
+| [`$t3-delegate-plan`](skills/t3-delegate-plan/SKILL.md) | Leave verified changes unstaged in an isolated checkout |
+| [`$t3-delegate-ship`](skills/t3-delegate-ship/SKILL.md) | Delegate implementation, then verify and publish from the parent |
+| [`$t3-worktree-ship`](skills/t3-worktree-ship/SKILL.md) | Implement and deliver from the assigned thread |
+| [`$t3-review-to-pr high with @opus`](skills/t3-review-to-pr/SKILL.md) | Review finished work, apply verified fixes and publish eligible changes |
 
-Supply the approved plan explicitly. All three shipping commands accept `--no-fix` to leave review fixes unapplied. Blocking findings prevent ready publication. Use the provider's own review command for a report without shipping.
+For implementation, supply the approved plan explicitly. Direct T3 review defaults to the session model at high effort. Delegated shipping defaults to Claude Opus at high effort. All three shipping commands accept `--no-fix` to skip cleanup and review edits. Unresolved blockers prevent publication. Use the provider's own review command for a report without shipping.
 
 ### Validation and prerequisites
 
-Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authorized T3 forge tools. Follow the [resident setup guide](skills/t3-delegate/references/setup.md) for host and Docker connectivity. Outside residents need [external T3 access](https://t3.codes/docs/outside-agents) and an eligible helper workspace. A relay chat alone cannot supply an independent reviewer.
+Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authorized T3 forge tools. For an existing tmux or Docker Hermit, run [hermit-t3-setup](skills/hermit-t3-setup/SKILL.md) on the operator side. Choose the direction you need.
+
+- **Chat with a Hermit from T3** using the [ACP relay](skills/hermit-t3-setup/references/relay.md). Chat alone needs no outbound access.
+- **Launch T3 workers from a Hermit** using [outbound MCP](skills/hermit-t3-setup/references/mcp.md). Outside residents need [external T3 access](https://t3.codes/docs/outside-agents) and an eligible helper workspace. See the [Claude Code resident guide](skills/t3-delegate/references/setup.md) for connectivity checks.
 
 | Route | Evidence and limits |
 | --- | --- |
