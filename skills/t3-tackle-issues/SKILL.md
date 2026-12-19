@@ -12,7 +12,7 @@ Run `gh issue view N -R gtapps/hermitd --json number,state,title,body,url` once 
 Follow [t3-delegate](../t3-delegate/SKILL.md) for each verified open issue in input order. Launch independent investigations in parallel. Keep the issue number, model selection and returned identity together.
 
 - Inside T3, verify the parent is in the Core checkout below and use `delegate_task` with shared isolation.
-- Outside T3, keep the resident at its launch root. Resolve the T3 project by the exact Core checkout below. Use external MCP to launch one `t3_thread_launch` per issue with `workspaceStrategy: {"type":"root"}`. Follow each run independently using the shared completion procedure. If access or required controls are missing, mark the affected issue blocked.
+- Outside T3, keep the resident at its launch root. Resolve the T3 project by the exact Core checkout below. Use external MCP to launch one `t3_thread_launch` per issue with `workspaceStrategy: {"type":"root"}`. Follow each run independently using the shared completion procedure. Hermit residents using `hermit-t3-run` retain the combined reply here. If access or required controls are missing, mark the affected issue blocked.
 
 Send this [tackle-task](../tackle-task/SKILL.md) brief with N and the leads filled in. Include the verified Core HEAD and require the worker to confirm the checkout and revision before investigating.
 

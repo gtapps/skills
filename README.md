@@ -187,6 +187,7 @@ Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authoriz
 
 - **Chat with a Hermit from T3** using the [ACP relay](skills/hermit-t3-setup/references/relay.md). Chat alone needs no outbound access.
 - **Launch T3 workers from a Hermit** using [outbound MCP](skills/hermit-t3-setup/references/mcp.md). Outside residents need [external T3 access](https://t3.codes/docs/outside-agents) and an eligible helper workspace. See the [Claude Code resident guide](skills/t3-delegate/references/setup.md) for connectivity checks.
+- **Track resident assignments** with optional [hermit-t3-run](skills/hermit-t3-run/SKILL.md), installed alongside t3-delegate. Local watch hints require separate CLI owner authority. MCP verifies results.
 
 | Route | Evidence and limits |
 | --- | --- |

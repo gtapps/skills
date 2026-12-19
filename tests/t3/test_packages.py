@@ -8,13 +8,13 @@ OLD = {"delegate-plan", "delegate-plan-review", "delegate-ship",
        "worktree-ship", "review-to-pr", "plan-pipeline"}
 NEW = {"t3-" + name for name in OLD} | {"t3-tackle-issues", "t3-delegate"}
 CALLERS = {"t3-delegate-plan", "t3-delegate-plan-review",
-           "t3-review-to-pr", "t3-tackle-issues"}
+           "t3-review-to-pr", "t3-tackle-issues", "hermit-t3-run"}
 
 
 class Packages(unittest.TestCase):
     def test_inventory(self):
         self.assertEqual({p.name for p in SKILLS.glob("t3-*")}, NEW)
-        for name in NEW:
+        for name in NEW | {"hermit-t3-run"}:
             text = (SKILLS / name / "SKILL.md").read_text()
             self.assertTrue(text.startswith(f"---\nname: {name}\ndescription: "))
             self.assertIn("\n---\n", text)
@@ -23,11 +23,13 @@ class Packages(unittest.TestCase):
         for package in SKILLS.glob("*/SKILL.md"):
             name = package.parent.name
             forbidden = OLD if name in NEW else NEW
+            if name == "hermit-t3-run":
+                forbidden = NEW - {"t3-delegate"}
             names = "|".join(map(re.escape, sorted(forbidden)))
             for doc in package.parent.rglob("*.md"):
                 text = doc.read_text()
                 self.assertNotRegex(text, rf"(?<![\w-])(?:{names})(?![\w-])", str(doc))
-                if name not in NEW:
+                if name not in NEW | {"hermit-t3-run"}:
                     continue
                 self.assertNotRegex(text, r"delegate\.py|drivers\.py|review\.sh|delegate-runs")
                 for link in re.findall(r"\]\(([^)#]+)\)", text):
@@ -40,6 +42,15 @@ class Packages(unittest.TestCase):
                     else:
                         self.assertIn(package.parent.resolve(), target.parents)
                     self.assertTrue(target.is_file(), link)
+
+    def test_resident_monitoring(self):
+        run = (SKILLS / "hermit-t3-run/SKILL.md").read_text()
+        shared = (SKILLS / "t3-delegate/references/completion.md").read_text()
+        for marker in ("watch-poll", "--every 1m", "--messages 0", "pendingRequestCount", "inactive_final"):
+            self.assertIn(marker, run)
+            self.assertNotIn(marker, shared)
+        self.assertNotIn("run_in_background", shared)
+        self.assertIn("T3 is the sole dispatch", run)
 
     def test_issue_delegation_routes(self):
         issues = (SKILLS / "t3-tackle-issues/SKILL.md").read_text()
