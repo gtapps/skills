@@ -1,6 +1,6 @@
 # Review rounds
 
-Keep one record across rechecks, retries and resumes. Count each batch of applied corrections as one fix round, including reviewer edits. A review alone costs no fix round. Respect stricter caller limits and any ban on edits.
+Keep one record across rechecks, retries and resumes. Count each batch of applied corrections as one fix round. A review alone costs no fix round. Respect stricter caller limits and any ban on edits.
 
 Before applying findings, compare each with the previous fix diff. Tag every finding, including host findings, in both the round summary and the PR body.
 
