@@ -40,13 +40,13 @@ and print its `<exit>  <command>` table verbatim. Every row comes from the plan'
 - the approved intent, protected behavior and any observed deviations for the host's post-review comparison;
 - the section below as an extra PR body section. Use it for downstream reporting in open-pr rather than repeating the impact elsewhere.
 
-When `result.json.notes` records `simplify: ran`, tell review-to-pr the cleanup already ran so it commits without another simplify pass. Otherwise, including missing notes or `result.json`, run `/simplify` here first, then re-verify and pass that same cleanup instruction to review-to-pr. review-to-pr then runs the review in a fresh-context Opus subagent, re-verifies, and opens the PR. It halts on a red table, a draft PR whose body lists Decisions needed, or a contract-reversing fix it cannot separate by file. When the operator accepts a contract change, edit the plan file to record it. The PR body section:
+When `result.json.notes` records `simplify: ran`, tell review-to-pr the cleanup already ran so it commits without another simplify pass. Otherwise, including missing notes or `result.json`, run `/simplify` here first, then re-verify and pass that same cleanup instruction to review-to-pr. review-to-pr uses a fresh Opus reviewer, re-verifies and opens the PR. Honor its halts for round decisions, red checks, draft decisions or inseparable contract changes. When the operator accepts a contract change, edit the plan file to record it. The PR body section:
 
     ## Blast radius
     - Released surfaces touched: ...
     - Unreleased surfaces touched: ...
     - Who is affected downstream (users, callers, deployments): ...
-    - Per-actor ledger: executor <executor>[:<model>] <what it wrote> / code-review:opus <what it changed> / operator <what was decided>
+    - Per-actor ledger: executor <executor>[:<model>] <what it wrote> / code-review:opus <findings> / host <fixes> / operator <what was decided>
 
 The executor's name and model come from the run's `freeze.json` (`executor`, `model`; omit the model when null), so a PR reviewer sees which harness and model wrote the code.
 
