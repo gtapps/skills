@@ -1,5 +1,7 @@
 # Connect an outside Claude Code resident to T3
 
+For an existing Hermit, start with the operator-side `hermit-t3-setup` skill. Choose the relay for inbound chat and MCP for outbound delegation. Verify each direction separately if you need both.
+
 Use this once per resident, from the same user, environment and launch directory as the running agent. A conversation through an ACP adapter and an installed skill do not grant the resident access to T3 tools.
 
 ## Choose a reachable endpoint
