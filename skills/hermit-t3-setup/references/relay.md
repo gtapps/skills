@@ -20,14 +20,14 @@ Before sending a test prompt, check the resident's Claude startup banner for "no
 
 Use supported provider settings. For T3 0.1.16 the server stores providerInstances in ~/.t3/userdata/settings.json. Add a unique instance with driver acpRegistry, displayName "<Name> Resident", enabled true, config.source local, config.commandPath and config.commandArgs below. Use absolute runtime paths and literal argument arrays. If editing settings, merge atomically after checking for concurrent changes, verify only the intended key changed and confirm live discovery. No service restart by default.
 
-Common argument tail: absolute installed hermitd-relay/<version>/acp/hermit-acp.mjs, --secret-file=<absolute runtime path>, --host=127.0.0.1, --port=<matching port>, --name=<agent display name>. Pass the entire name argument as one array element, including spaces. This labels the single model option without changing the model.
+Common argument tail: absolute installed hermitd-relay/<version>/acp/hermit-acp.mjs, --secret-file=<absolute runtime path>, --host=127.0.0.1, --port=<matching port>, --name=<agent display name>. Pass the entire name argument as one array element, including spaces. This labels the single model option without changing the model. Optionally pass `--late-results=auto|hold|out-route` (default `auto`). Use `out-route` only with `--out-route` set to the original conversation on a dedicated adapter.
 
 - **Host tmux**: commandPath is the absolute host Node binary. commandArgs is the common tail. Reserve a unique port per host network namespace, checking configured providers as well as listeners. The adapter may be absent while idle.
 - **Docker**: verify stable Compose container name, network namespace, runtime user, Node and paths inside it. Use host /usr/bin/docker with arguments ["exec","-i","--user","claude","<container>","/usr/bin/node"] followed by the common tail inside the container. No TTY. Separate bridge containers can each use 8082. Host networking requires distinct ports. Never grant Docker access to the resident.
 
 ## Commands and direct results
 
-Relay 0.0.4 discovers the allowed command menu on session creation or load when the server advertises it. Only on request, map wrapped T3 0.1.16 commands with the first argument below. Add the second only with explicit trust in tool automation to issue commands, including CLI wakes. Each line is one literal argument. Check the installed guide for other versions.
+The installed relay discovers the allowed command menu on session creation or load when the server advertises it. Only on request, map wrapped T3 0.1.16 commands with the first argument below. Add the second only with explicit trust in tool automation to issue commands, including CLI wakes. Each line is one literal argument. Check the installed guide for other versions.
 
 ```text
 --command-envelope=t3_code_instructions,@user_request+runtime_info,pull_request_linking
@@ -36,7 +36,7 @@ Relay 0.0.4 discovers the allowed command menu on session creation or load when 
 
 The preamble must be the exact first line followed by a newline and one command. Without that trust, leave tool messages as ordinary text and skip CLI wakes. Preserve existing mappings unless asked to change them.
 
-On core 1.4.63+ ask the operator to set the protected `channels.relay.send_script` to `"plugin:send.ts"` on each agent. Preserve a working project wrapper that already calls the relay sender. Forward stdin and the original environment, including `CHANNEL_STATE_DIR`, `HERMIT_REPLY_TO` and `HERMIT_FINAL`, so a matching final command result closes its turn immediately. Without a sender, mod results can go through the model and script output can be dropped.
+Ask the operator to set the protected `channels.relay.send_script` to `"plugin:send.ts"` on each agent. Preserve a working project wrapper that already calls the relay sender. Forward stdin and the original environment, including `CHANNEL_STATE_DIR`, `HERMIT_REPLY_TO` and `HERMIT_FINAL`, so a matching final command result closes its turn immediately. Without a sender, mod results can go through the model and script output can be dropped.
 
 ## Optional notices while idle
 
@@ -55,7 +55,7 @@ exec /absolute/path/to/t3 thread send "$home_thread" "!relay-wake $1"
 
 A container cannot run the host CLI. Use an approved authenticated HTTPS route to the T3 host that binds that agent to its own helper and accepts only a validated token. Without such a route leave idle delivery disabled. Never grant Docker access or expose a new listener.
 
-Relay 0.0.4 has no wake-command flag. For idle delivery, create or adapt an executable project wrapper through core's script review and pinning flow. Ask the operator to select its project-relative path as the protected sender instead of the native entry. Set absolute paths and required runtime settings explicitly in the minimal environment. Keep the exchange within the channel send timeout.
+The installed relay has no wake-command flag. For idle delivery, create or adapt an executable project wrapper through core's script review and pinning flow. Ask the operator to select its project-relative path as the protected sender instead of the native entry. Set absolute paths and required runtime settings explicitly in the minimal environment. Keep the exchange within the channel send timeout.
 
 1. Save stdin privately for replay and clean up on exit. Invoke the installed relay `send.ts` with Bun, unchanged input and environment. Return its status immediately unless it exits 75 (connection refused or no turn and no out-route).
 2. Continue only for a known untargeted notice addressed to this agent's verified home conversation. Propagate 75 on ambiguity, any other destination, a targeted reply (`HERMIT_REPLY_TO`), final command result or late result. Never redirect a reply or infer a notice from exit status alone.
@@ -63,6 +63,8 @@ Relay 0.0.4 has no wake-command flag. For idle delivery, create or adapt an exec
 4. Replay the saved input once through the same sender with `RELAY_WAKE_TOKEN` set to that token. Return its exit status. It retries every 250 ms for `RELAY_WAKE_WAIT_S` (default 4 seconds, range 1 to 8). Success closes the matching wake turn. Report exit 75 as undelivered. Unclaimed turns expire after `--wake-timeout-s` (default 10 seconds).
 
 ## Prove delivery
+
+If a late `reply` returns `result_conflict`, the new text was not saved. Send it as a new message in the original conversation.
 
 Reuse or register only the intended T3 project. Keep one resident thread per feeder to avoid competing listeners. Use Desktop or the matching server CLI after checking help. For a requested new thread use `t3 thread start . --title "<Name> Resident" --provider <id> --model default --json "<prompt>"` in the project. Use thread send and thread show on the same ID thereafter.
 
