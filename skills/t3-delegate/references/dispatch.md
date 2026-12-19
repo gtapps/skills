@@ -18,6 +18,8 @@ Use authorized external MCP. Check capabilities and identify the project explici
 
 For top-level launches use `t3_thread_launch` with explicit `projectId`, `modelSelection` and `workspaceStrategy`. For read-only investigations, resolve the exact project checkout and use `root` only when the caller authorizes sharing. Require the worker to verify the root and revision. Shared access grants no permission to edit and does not enforce read-only behavior. Stop if required controls are unavailable.
 
+When launching for a verified requesting T3 conversation, set `delegatedFrom` to its `environmentId`, `threadId` and `title`. Omit it when the origin is unknown or outside T3. Never infer a parent from the checkout.
+
 For an exact local base choose `worktree` with `baseRef` and `startFromOrigin: false`. Where required, obtain an eligible isolated checkout beneath the resident workspace and bind `existing_worktree` with its absolute `worktreePath`. Verify T3 recognizes it. Require the worker to check path, branch and base before edits. For an explicitly disposable, repository-free probe use `scratch: true` alone in place of project and workspace.
 
 ## Outside CLI alternative
