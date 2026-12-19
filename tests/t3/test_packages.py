@@ -51,6 +51,18 @@ class Packages(unittest.TestCase):
         self.assertNotIn("delegate_task", outside)
         self.assertIn("one combined report", outside)
 
+    def test_verified_issue_handoff(self):
+        refs = SKILLS / "t3-delegate/references"
+        dispatch = (refs / "dispatch.md").read_text()
+        for field in ("delegatedFrom", "environmentId", "threadId", "title"):
+            self.assertIn(f"`{field}`", dispatch)
+        self.assertIn("Omit it when the origin is unknown", dispatch)
+        completion = (refs / "completion.md").read_text()
+        self.assertIn("return each verified result", completion)
+        self.assertIn("Do not send a separate result", completion)
+        issues = (SKILLS / "t3-tackle-issues/SKILL.md").read_text()
+        self.assertLess(issues.index("one summary per verified issue"), issues.index("one combined report"))
+
     def test_delivery_defaults(self):
         for name in ("t3-review-to-pr", "t3-worktree-ship", "t3-delegate-ship"):
             self.assertIn("--no-fix", (SKILLS / name / "SKILL.md").read_text())

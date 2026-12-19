@@ -18,7 +18,9 @@ Send this [tackle-task](../tackle-task/SKILL.md) brief with N and the leads fill
 
 > In /home/gtapps/Projects/gtapps/hermitd/projects/hermitd run /tackle-task #N. Investigation only. No edits, issue changes or commits. hermitd is channel agnostic and language agnostic. It sells full customizability, so prefer extension points (skills, routines, hooks, config, mods) over hard-coded behavior. Check the overlap leads and return the full report for #N only.
 
-Check the returned revision and evidence for each issue. Reject partial or stale results. Return one combined report to the original conversation. Once settled, keep every issue in the table, including skipped, unverified, blocked and failed rows. Separate confirmed dependencies from possible overlap. Use reported intent, N/A for Nothing to do and unknown when unavailable. Suggest order only for shipping recommendations supported by evidence.
+As each investigation finishes, check the returned revision and evidence. Reject partial or stale results. Immediately give the caller one summary per verified issue with the issue number, verdict, recommendation and open question count. Use unknown for an unavailable count and N/A for a verdict without a recommendation. The invoking skill or host decides how to present progress. Do not send a separate chat reply for each issue.
+
+Once all issues settle, return one combined report to the original conversation. Keep every issue in the table, including skipped, unverified, blocked and failed rows. Separate confirmed dependencies from possible overlap. Use reported intent, N/A for Nothing to do and unknown when unavailable. Suggest order only for shipping recommendations supported by evidence.
 
 | Issue | Verdict | Intent | Recommendation | Dependencies or conflicts | Suggested order |
 |---|---|---|---|---|---|
