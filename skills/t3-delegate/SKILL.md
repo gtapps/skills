@@ -8,7 +8,7 @@ argument-hint: "[outcome] [with @model] [effort]"
 
 Outside T3, check [resident setup](references/setup.md) when connecting or troubleshooting.
 
-Use this procedure for a direct assignment or as the transport for a specialized skill. Preserve the caller's brief, approval gates, reviewer independence, verification and publication limits. Delegation alone grants no permission to edit, publish or delegate further.
+Use this procedure for a direct assignment or as the transport for a specialized skill. When the caller supplies an execution or monitoring procedure, follow it while preserving the delegation contract. Preserve the caller's brief, approval gates, reviewer independence, verification and publication limits. Delegation alone grants no permission to edit, publish or delegate further.
 
 1. Keep the original task, requester and reply route with the owner. Define the expected result and an independent acceptance check for each assignment. Resolve any ambiguity affecting authority or scope before launch.
 2. Split independent work across workers only as authorized. Give each writer a distinct checkout. Sequence dependent work against the verified output of its prerequisite. For an authorized multi-step T3 workflow, one execution thread can manage its own children.
