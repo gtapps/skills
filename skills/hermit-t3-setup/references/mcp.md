@@ -12,6 +12,16 @@ Check in the actual container as the runtime user in its project directory. Veri
 
 If HTTPS times out after recreation, compare the actual egress IP and bridge with host routes and firewall logs. A new Compose bridge can invalidate an interface-specific rule even with the same IP. Report the narrow replacement and stale rule to the operator. Never broaden network access or change login to fix a timeout.
 
+## T3 CLI on PATH
+
+Only local watches and trusted CLI wakes need this check. Obtain explicit CLI owner authority first. Ordinary MCP access needs no local CLI.
+
+- **Server host:** If the launcher is missing, have the operator run `~/.t3/runtime/versions/<v>/t3 install` using the running server's version. Ensure PATH includes `~/.local/bin`. Never symlink a versioned binary. Use [T3 updates](https://t3.codes/docs/updating) (`t3 update` for CLI installs) and repeat these checks after upgrades.
+- **Desktop:** Use [Settings → About → t3 command → Add to PATH](https://t3.codes/docs/install) if needed. Check again in a new shell.
+- **Docker:** Skip the host CLI inside the container. For outbound work use permitted foreground MCP waits as described in `hermit-t3-run`. These cannot wake an idle resident.
+
+On the host, verify `command -v t3` resolves the trusted launcher before checking `t3 --version` against the running server. For watches, repeat in both Monitor and poll shells, check `command -v jq` and compare `t3 thread show <id> --messages 0 --json` with `t3_thread_read` for the same environment, project, thread and run. If any watch check fails, use the foreground fallback or report monitoring unavailable.
+
 ## Verify from the selected runtime
 
 1. Check DNS, TLS for HTTPS, OAuth discovery and the unauthenticated MCP challenge. Inspect only the URL and status from `claude mcp get t3`. Reuse a matching server. Leave registration and authentication to the operator. Obtain pairing codes on the target T3 server, one per resident. Keep codes and redirects out of chat. Confirm the selected grant mode, including Auto when requested.
