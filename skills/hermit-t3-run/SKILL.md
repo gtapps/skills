@@ -13,7 +13,9 @@ Before dispatch record a distinct clientRequestId, environment, project, verifie
 
 ## Local observation
 
-Use /hermitd:watch only with explicit host CLI owner authority. Verify the Monitor and poll shells resolve trusted t3 and jq binaries and the same local T3 environment, project and exact thread as MCP. Test the projection against MCP first. Never put credentials in commands. If unavailable or unreliable, disclose the gap and use permitted foreground MCP waits or report monitoring unavailable. Do not assign a model to wait.
+Use /hermitd:watch only with explicit host CLI owner authority. Verify the Monitor and poll shells resolve trusted t3 and jq binaries and the same local T3 environment, project and exact thread as MCP. Test the projection against MCP first. Never put credentials in commands.
+
+If the CLI or watch is unavailable or unreliable, disclose the gap. While the turn is open, cycle through outstanding runs using the bounded foreground MCP waits and reconciliation below. If waits are unavailable or disallowed, report monitoring unavailable. Foreground waits cannot wake the resident. Send a deferred acknowledgment only after establishing background monitoring. Do not assign a model to wait.
 
 During ad-hoc registration use the generated watch ID and this stream command. Raw checks run only once. Replace both example literals before registration. Accept only a full match of `[A-Za-z0-9][A-Za-z0-9:._-]*` for the verified thread ID. Bind it inside the check so no caller variables need to survive.
 
