@@ -1,4 +1,4 @@
 interface:
   display_name: "Hermit T3 Setup"
-  short_description: "Set up Hermit relay chat or T3 worker access"
-  default_prompt: "Use $hermit-t3-setup to check the requested T3 connection for one running Hermit, select tmux or Docker, and verify delivery."
+  short_description: "Set up Hermit access or audit and update T3 adapters"
+  default_prompt: "Use $hermit-t3-setup to choose setup, audit or update for the requested Hermits. Check compatibility read-only before changing adapters."

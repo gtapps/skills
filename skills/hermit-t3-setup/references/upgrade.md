@@ -1,0 +1,18 @@
+# Maintain T3 relay adapters
+
+Run on the trusted Linux T3 server as its owner with Python 3.10+. Resolve [the helper](../scripts/adapters.py) from this skill's root. This procedure only changes existing local ACP adapter paths. Leave outbound MCP, core, relay installation, credentials and other providers alone.
+
+## Audit
+
+1. Confirm the T3 environment and settings location. Read the relevant release notes and installed relay upgrade instructions for each version crossed. Check for required companion changes. A relay release alone does not establish a core upgrade requirement.
+2. Run `python3 scripts/adapters.py audit`. Both modes accept `--settings PATH` for a verified alternate server file. Use only a trusted settings file and confirm the Docker context points at the intended host. The helper checks the [documented launch forms](relay.md), matching a single running Bun server in the native mount namespace or named container and checking the corresponding adapter. It never launches a configured command or selects the latest cache directory.
+3. Compare the inventory with T3's configured residents. Custom wrappers, remote environments and different entry points may be absent. Report missing, disabled, ambiguous or unsupported providers separately and inspect them manually. Confirm each runtime's identity, project, loaded plugin, health and current adapter process when present. A path match alone does not prove a running connection.
+4. Exit 0 means no detected drift, 1 means mismatches, 2 means incomplete verification or invalid input. Report configured and running versions per requested provider, including unknowns. Stop here for audit. No writes, prompts or reconnects.
+
+## Update
+
+1. Follow the [preflight and approval rules](../SKILL.md) per resident. Resolve release prerequisites first. If the relay itself is stale, use the authorized fleet workflow separately and audit again. Never infer downgrade approval. Skip current providers. Record the approved IDs and observed versions, back up settings privately outside Git and discovery, and pause competing settings edits. Verify the backup matches the current file.
+2. Run `python3 scripts/adapters.py update --target example-resident=0.0.8` with the actual approved pair, repeating `--target` for each verified provider. The helper checks the running versions again and refuses the batch on an unknown or unverified target. It replaces the settings file atomically with owner-only JSON after a final content check. Formatting may change. The check cannot exclude a simultaneous writer during replacement.
+3. Compare parsed settings privately against the backup. Only selected adapter arguments may differ. Re-audit and verify live T3 provider discovery. Report unrelated drift separately. On conflict or failure stop, inspect current state and reconcile intervening edits before any authorized restore. Never blindly overwrite a newer file.
+4. For each changed idle provider, reconnect through T3 in its original conversation using the approved lifecycle. Verify the loaded path, session load and refreshed command menu. Defer busy sessions and report pending reconnects. Avoid a global restart. Follow [relay delivery checks](relay.md) before any authorized test message.
+5. For relay 0.0.8, check that selecting a harmless skill delivers typed `/name` text and a listed chat command still follows its command mapping. Prefer the installed release's isolated ACP menu test with a synthetic feeder. For a live check obtain permission and inspect only the delivery type. Report fixture and live evidence separately. A menu count alone cannot verify routing.
