@@ -15,7 +15,9 @@ Before dispatch record a distinct clientRequestId, environment, project, verifie
 
 Use /hermitd:watch only with explicit host CLI owner authority. Verify the Monitor and poll shells resolve trusted t3 and jq binaries and the same local T3 environment, project and exact thread as MCP. Test the projection against MCP first. Never put credentials in commands.
 
-If the CLI or watch is unavailable or unreliable, disclose the gap. While the turn is open, cycle through outstanding runs using the bounded foreground MCP waits and reconciliation below. If waits are unavailable or disallowed, report monitoring unavailable. Foreground waits cannot wake the resident. Promise monitoring only after confirming coverage. Do not assign a model to wait.
+For linked-environment threads, skip the local CLI watch. Start one authorized background subagent per run with the recorded environmentId, launch-returned threadId and that run’s runId from launch or t3_thread_send. Never resolve by title. Repeat bounded t3_thread_wait calls with untilDelegatedWorkSettled: true until settled or blocked. Return one line identifying the run and outcome to wake the resident. On wake, reconcile through MCP below. If the waiter is unavailable or lost, including after a restart, check MCP, disclose the gap and use the foreground fallback until coverage is restored. Otherwise, do not assign a model to wait.
+
+If the CLI or watch is unavailable or unreliable, disclose the gap. While the turn is open, cycle through outstanding runs using the bounded foreground MCP waits and reconciliation below. If waits are unavailable or disallowed, report monitoring unavailable. Foreground waits cannot wake the resident. Promise monitoring only after confirming coverage.
 
 During ad-hoc registration use the generated watch ID and this stream command. Raw checks run only once. Replace both example literals before registration. Accept only a full match of `[A-Za-z0-9][A-Za-z0-9:._-]*` for the verified thread ID. Bind it inside the check so no caller variables need to survive.
 
