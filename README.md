@@ -73,6 +73,7 @@ The skills hold mechanisms only. Rules that belong to one project, or to one per
 | `## Planning lenses` | Questions every plan must answer | `final-plan-check`, `tackle-task` |
 | `## Verification rows` | "If the change touches X, also run Y" | `plan-implementation`, `worktree-ship` |
 | `## Executor environment` | Variables or command prefixes an external executor needs | `plan-implementation` |
+| `## Executor routing` | This project's exceptions to the general executor suggestions | `pick-executor` |
 
 Put a heading in your user instructions for rules you want everywhere, in a project's `CLAUDE.md` or `AGENTS.md` for rules of that project, or in a file one of those points to. Every section is optional. A skill that finds none says so in one line and continues with its defaults.
 
@@ -83,6 +84,7 @@ Put a heading in your user instructions for rules you want everywhere, in a proj
 | Skill | What it does |
 |---|---|
 | [tackle-task](skills/tackle-task/SKILL.md) | Investigates an issue or proposal and recommends whether to proceed; read-only |
+| [pick-executor](skills/pick-executor/SKILL.md) | Suggests a CLI, model and effort for each part of the work; read-only |
 | [plan-pipeline](skills/plan-pipeline/SKILL.md) | Runs the whole planning chain, ending in one approval; plan mode is optional |
 | [plan-implementation](skills/plan-implementation/SKILL.md) | Turns settled decisions into an executor-ready plan |
 | [final-plan-check](skills/final-plan-check/SKILL.md) | Critiques a plan against the code, scope, and complexity |
@@ -135,7 +137,7 @@ Try `/delegate codex,grok Compare these two approaches`, `/delegate claude --nam
 
 ```bash
 npx skills add . --agent claude-code --global --skill \
-  tackle-task delegate delegate-plan delegate-plan-review delegate-ship \
+  tackle-task pick-executor delegate delegate-plan delegate-plan-review delegate-ship \
   plan-pipeline plan-to-artifact probe task-report worktree-ship review-to-pr wrap \
   plan-implementation commit-open-pr commit commit-push open-pr \
   final-plan-check review-findings
