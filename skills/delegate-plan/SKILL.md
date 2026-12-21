@@ -24,9 +24,9 @@ human, and it means the diff Claude reports is the diff the executor produced.
 
 **This skill stops at the verified working tree.** What happens next is the operator's call,
 made with the evidence in hand: review it, ship it, resume it, or throw it away. Claude does
-not commit on their behalf; `/commit` says the cleanup pass may only be skipped when the
-operator asks for it ("Don't decide to skip on your own"), and the operator is the one who
-knows the executor already ran its own simplify.
+not commit on their behalf; `/commit` owns when its cleanup pass may be skipped, that
+choice belongs to the operator, and the operator is the one who knows the executor already
+ran its own simplify.
 
 Invocation: `/delegate-plan codex|grok|copilot|agy|claude [--model <m>] [--effort <e>] [plan-path]`,
 `/delegate-plan codex|grok|copilot|agy|claude --resume ["<instruction>"]` (instruction defaults to
