@@ -15,7 +15,7 @@ Before dispatch record a distinct clientRequestId, environment, project, verifie
 
 Use /hermitd:watch only with explicit host CLI owner authority. Verify the Monitor and poll shells resolve trusted t3 and jq binaries and the same local T3 environment, project and exact thread as MCP. Test the projection against MCP first. Never put credentials in commands.
 
-If the CLI or watch is unavailable or unreliable, disclose the gap. While the turn is open, cycle through outstanding runs using the bounded foreground MCP waits and reconciliation below. If waits are unavailable or disallowed, report monitoring unavailable. Foreground waits cannot wake the resident. Send a deferred acknowledgment only after establishing background monitoring. Do not assign a model to wait.
+If the CLI or watch is unavailable or unreliable, disclose the gap. While the turn is open, cycle through outstanding runs using the bounded foreground MCP waits and reconciliation below. If waits are unavailable or disallowed, report monitoring unavailable. Foreground waits cannot wake the resident. Promise monitoring only after confirming coverage. Do not assign a model to wait.
 
 During ad-hoc registration use the generated watch ID and this stream command. Raw checks run only once. Replace both example literals before registration. Accept only a full match of `[A-Za-z0-9][A-Za-z0-9:._-]*` for the verified thread ID. Bind it inside the check so no caller variables need to survive.
 
@@ -31,12 +31,36 @@ On every wake and before rearming after a full restart, reconcile the open task,
 
 Route pending input through the original task decision process and approvals through the authorized human harness. For authorized steering use t3_thread_send on the verified thread and track the new run separately. Retire superseded runs without delivering them. On ambiguity stop and report, never redispatch blindly.
 
-Use /hermitd:watch stop <id> for consumed, cancelled or superseded coverage. Restore only missing coverage for verified outstanding runs. Record consumption and delivery per assignment and run to suppress duplicates. Return evidence and blockers to the calling owner for aggregation and one original reply.
+Foreground Stop and ordinary follow-ups leave accepted work running. Suppress cancelled, stale or superseded results immediately. For explicit worker cancellation follow t3-delegate’s cancellation procedure and verify termination.
 
-## Deferred ACP replies via hermitd-relay 0.0.6+
+Use /hermitd:watch stop <id> for consumed, cancelled or superseded coverage. Restore only missing coverage for verified outstanding runs. Return evidence and blockers to the calling owner for aggregation. Keep existing Claude Code SendMessage handoffs internal.
 
-Only the conversation owner sends these replies. Keep the original `chat_id` and use the inbound `message_id` as `reply_to` on both text replies. Once background monitoring is established, acknowledge with `final: true` to close the prompt immediately after streaming. Omit `final` for ordinary progress. On `inactive_final`, skip the acknowledgment and reserve the target for the result.
+## Deliver through the original conversation
 
-After normal acknowledgment closure, send one verified result (up to 64 KiB) without `final`, even during a follow-up. Answer that follow-up separately. If the original prompt was cancelled or superseded before completion, never retry it. Include outstanding work in a new answer only when an authorized follow-up clearly continues the request.
+For relay, only the conversation owner in the active channel session publishes. Keep the original requester, chat, inbound message, advertised capabilities and assignment together in existing task context. Check Tasks and Watch first, including closed reports. Honor their receipt and delivery rules. Never announce an already handled report or resend one Tasks marks `sent` or `pending`.
 
-Treat `pending` as saved and `sent` as a write without proof of display. Check the conversation manually on `uncertain`. On `result_conflict`, the new text was not saved. Reconcile the existing result and never drop the target to force delivery.
+Answer foreground prompts separately with `reply` using their `chat_id`, inbound `message_id` as `reply_to` and any `thread_id`. Omit `final` for progress. Never bypass a refused or cancelled reply with an independent message.
+
+### Original prompt has `conversation_messages="true"`
+
+Acknowledge accepted work when convenient. Optional `final: true` ends that acknowledgment. Neither acknowledgment, prompt closure nor watch registration gates future updates.
+
+For each authorized, verified and still-current update call `send_message` with the original `chat_id`, `text` (up to 64 KiB) and `delivery_id`. Use the source of the event:
+
+- For a report entrusted to the owner, reuse its `report_id`.
+- For a worker event, use the verified original `runId` plus the event name, e.g. `<runId>:result`.
+- For an assignment or combined result, use its existing `clientRequestId` plus the event name, e.g. `<clientRequestId>:summary`. Bind the summary to the same originating assignment regardless of completion order.
+
+Use distinct stable event names for distinct updates, including an existing source key for repeated events. Keep the same identity through retries, rechecks, compaction and restarts. Never derive it from prose, time or randomness. Reuse the original text for receipt checks. Keep only recovery inputs missing from the workflow in task notes. Relay owns the queue and receipts.
+
+- `pending` is safely queued. `sent` confirms a write, not display.
+- `uncertain` can mean a write is in flight. Let it finish, then repeat the identical call. If still uncertain, inspect the original conversation before intervening.
+- On `refused` with `message_conflict`, the changed text was rejected. Reconcile the original event. Surface other refusals or failures. Never change IDs or destinations to force delivery.
+
+For cancelled, stale or superseded work call `withdraw_message` with the same chat and delivery ID for each outstanding or future update affected. Only `withdrawn` confirms suppression. It cannot recall an in-flight or sent write. Confirm withdrawal before publishing a verified replacement as a distinct correction event.
+
+### Without the capability
+
+Keep the existing channel route. For deferred ACP text, acknowledge with `final: true` once monitoring is established. On `inactive_final`, skip acknowledgment and reserve the target for the result. After normal confirmed closure use one `reply` (up to 64 KiB) on the same original target without `final`, even during a follow-up. Never retry cancelled or superseded targets. Include outstanding work in a new answer only when an authorized follow-up clearly continues it.
+
+Treat `pending` as saved and `sent` as a write. Check the original conversation manually on `uncertain` or unconfirmed closure. On `result_conflict`, reconcile the saved result. Never drop the target to force delivery.
