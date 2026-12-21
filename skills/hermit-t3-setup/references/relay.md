@@ -64,9 +64,15 @@ The installed relay has no wake-command flag. For idle delivery, create or adapt
 
 ## Prove delivery
 
-For deferred work, test a targeted text `reply` with `final: true` on the acknowledgment. Verify the prompt closes immediately after streaming. For both replies, keep the original `chat_id` and set `reply_to` to the inbound `message_id`. Omit `final` on the delayed result. With default v2 delivery, verify the result appears once during an open follow-up and the follow-up still gets its own answer. After idle release, verify a pending result arrives on the next message in that conversation. Loading alone does not release it.
+Use isolated fixtures with synthetic private chats and a controllable feeder. Check the original inbound tag, not the version or tool list. Exercise the active channel owner with a matching relay and adapter. Use `conversation_messages="true"` for checks 1 through 4.
 
-For a cancellation test, stop a separate prompt after ordinary progress without `final`. Verify the relay reports cancellation and saves no delayed result. Never retry a cancelled target. On `result_conflict`, reconcile the previously saved result before sending anything else.
+1. Accept work, then replace the prompt before acknowledgment. Separately Stop after progress. In both cases verify the old reply is rejected, the worker continues and its verified independent result can still arrive. Never convert the cancelled reply into an update.
+2. During another prompt, call `send_message` twice with the original `chat_id`, distinct stable event IDs as `delivery_id` and distinct `text`. Verify both arrive once and the prompt still needs its own `reply`.
+3. Hold a write open. Repeat identical inputs and expect `uncertain`, then release it and expect `sent` on identical retry with one write. Changed text under that ID must return `refused` with `message_conflict`.
+4. Disconnect the adapter and queue two events (`pending`). Use `withdraw_message` with the same chat and ID for one and require `withdrawn`. Restart relay and make authorized contact in that conversation. Verify only the retained event arrives. Check withdrawal before first send also suppresses late completion. Withdrawal during a write can return `uncertain` and cannot guarantee recall.
+5. Without the tag (including relay 0.0.6), test deferred ACP using `reply` with the original chat and inbound message ID as `reply_to` throughout. Verify `final: true` closes the acknowledgment after streaming. Omit it on the single delayed result. With default v2, check delivery during a follow-up leaves its reply open and offline delivery waits for the next message, not load alone. Stop another prompt before closure and verify no delayed result is saved.
+
+### Authorized host checks
 
 Reuse or register only the intended T3 project. Keep one resident thread per feeder to avoid competing listeners. Use Desktop or the matching server CLI after checking help. For a requested new thread use `t3 thread start . --title "<Name> Resident" --provider <id> --model default --json "<prompt>"` in the project. Use thread send and thread show on the same ID thereafter.
 
