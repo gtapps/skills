@@ -188,6 +188,7 @@ For implementation, supply the approved plan explicitly. Direct T3 review defaul
 Use Git, Bash and Python 3.10+ for the plan verifier. Shipping requires authorized T3 forge tools. For an existing tmux or Docker Hermit, run [hermit-t3-setup](skills/hermit-t3-setup/SKILL.md) on the operator side. Choose the direction you need.
 
 - **Chat with a Hermit from T3** using the [ACP relay](skills/hermit-t3-setup/references/relay.md). Chat alone needs no outbound access.
+- **Check or update T3 adapters after a relay release** using [adapter maintenance](skills/hermit-t3-setup/references/upgrade.md). Start with a read-only audit.
 - **Launch T3 workers from a Hermit** using [outbound MCP](skills/hermit-t3-setup/references/mcp.md). Outside residents need [external T3 access](https://t3.codes/docs/outside-agents) and an eligible helper workspace. See the [Claude Code resident guide](skills/t3-delegate/references/setup.md) for connectivity checks.
 - **Track resident assignments** with optional [hermit-t3-run](skills/hermit-t3-run/SKILL.md), installed alongside t3-delegate. Local watch hints require separate CLI owner authority. MCP verifies results.
 

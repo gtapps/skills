@@ -1,11 +1,17 @@
 ---
 name: hermit-t3-setup
-description: Set up or troubleshoot T3 Code for an existing tmux or Docker Hermit. Use for inbound hermitd-relay ACP chat, direct commands, idle notices, reconnect, or explicitly requested outbound T3 MCP access. Operator-side only.
+description: Set up or troubleshoot T3 Code for tmux or Docker Hermits, audit compatibility after a relay release, or update T3 ACP adapters across providers. Use for inbound hermitd-relay ACP chat, direct commands, idle notices, reconnect, or explicitly requested outbound T3 MCP access. Operator-side only.
 ---
 
-# Connect one running Hermit to T3
+# Connect and maintain Hermits in T3
 
 Work from the operator side. In this fleet d0m is the Desktop and gtapps-node-1 is the usual T3 server. Verify both. Execute on the environment hosting the resident. Keep its Claude session, knowledge, Discord, Remote Control, existing feeders and operator settings intact. Do not start another Claude resident, expose a port, install a daemon or copy credentials.
+
+## Choose a mode
+
+- **audit** for “relay got updated, do we need to update anything?” or compatibility checks. Follow [adapter maintenance](references/upgrade.md) read-only.
+- **update** for an explicit request to reconcile T3 adapters. Follow [adapter maintenance](references/upgrade.md) after the checks below. Apply the single-resident checks separately for each selected provider.
+- **setup** for initial connections and troubleshooting. Choose the direction below.
 
 ## Choose the requested direction
 
