@@ -11,7 +11,7 @@ Requires Claude Code with delegate-plan and delegate v1 installed.
 
 Resolve `<name-skill-dir>` to the absolute installed directory of the named skill before executing the commands below.
 
-**The plan is approved. Every joint from here to a Copilot-clean PR is yours. Stop only for a finding the operator must decide.** One command: the operator pastes the goal line and comes back for the PR URL.
+**The plan is approved. Every joint from here to an open, review-ready PR is yours. Stop only for a finding the operator must decide.** One command: the operator pastes the goal line and comes back for the PR URL.
 
 ## Procedure
 

@@ -22,8 +22,8 @@ Save each new result, including INCONCLUSIVE, as one Markdown file per question 
 1. Confirm `claude` is installed and inspect `claude --version` and `claude --help`.
 2. Confirm `tmux` is installed and `tmux -V` succeeds.
 3. If tmux fails, report the exact prerequisite error and stop. Do not replace the inner tmux session with the outer CLI's PTY or another terminal driver. When the question is about headless behavior, run `claude -p` itself instead of tmux.
-4. Choose the permission mode required by the question: `plan`, `acceptEdits`, or `bypassPermissions`.
-5. Choose model, thinking, and effort using the reasoning policy below. Use Sonnet for auto-mode safety-classifier probes because Haiku may silently change the measured mode.
+4. Choose the permission mode required by the question: `plan`, `acceptEdits`, `auto`, or `bypassPermissions`.
+5. Choose model, thinking, and effort using the reasoning policy below. Probes may run Haiku 5.5 (the `haiku` alias) or any current model in auto mode, including auto-mode safety-classifier probes.
 6. Declare the question, one or two arms (differing in one named variable), model, thinking, effort where supported, any exception rationale, actual evidence source, and timeout before setup. For hook, permission, or latency questions, read [Claude evidence](claude-evidence.md) and choose the measurement before launching.
 7. If renderer onboarding is needed, normalize it in a throwaway gated tmux session before the formal probe. Attach `pipe-pane`, release Claude, and take one startup `capture-pane` after output begins. If and only if the visible pane is the exact `Try the new fullscreen renderer?` dialog documented on Claude 2.1.220, send Escape to select the non-enabling path, then tear down that throwaway session and start the real probe fresh. If the pane is anything else, send no input. This dated setup exception is outside the formal probe evidence; do not assume a current release shows that dialog.
 
@@ -51,7 +51,7 @@ Seek decisive evidence, not a confirming verdict. Never increase effort merely t
        tmux new-session -d -s "$S" -x 220 -y 50 -c "$D" \
          "bash -lc 'read -r < \"$D/launch.fifo\"; exec env MAX_THINKING_TOKENS=0 claude --model haiku --permission-mode <mode>'"
 
-   Adjust the model and thinking override for the declared exception under the reasoning policy; use Sonnet for classifier probes. Keep the Claude command; never replace it with the outer CLI. If the installed Claude version rejects an interactive option, report the probe INCONCLUSIVE.
+   Adjust the model and thinking override for the declared exception under the reasoning policy. Keep the Claude command; never replace it with the outer CLI. If the installed Claude version rejects an interactive option, report the probe INCONCLUSIVE.
 
 3. Attach pane logging while the launch gate is still closed:
 

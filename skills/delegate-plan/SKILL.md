@@ -24,9 +24,9 @@ human, and it means the diff Claude reports is the diff the executor produced.
 
 **This skill stops at the verified working tree.** What happens next is the operator's call,
 made with the evidence in hand: review it, ship it, resume it, or throw it away. Claude does
-not commit on their behalf; `/commit` says the cleanup pass may only be skipped when the
-operator asks for it ("Don't decide to skip on your own"), and the operator is the one who
-knows the executor already ran its own simplify.
+not commit on their behalf; `/commit` owns when its cleanup pass may be skipped, that
+choice belongs to the operator, and `result.json.notes` tells them whether the executor
+already ran its own simplify.
 
 Invocation: `/delegate-plan codex|grok|copilot|agy|claude [--model <m>] [--effort <e>] [plan-path]`,
 `/delegate-plan codex|grok|copilot|agy|claude --resume ["<instruction>"]` (instruction defaults to
@@ -197,10 +197,11 @@ warnings, the `simplify: ran|skipped` line from `result.json.notes`, the source-
 the worktree path, the run dir, and one before/after diagram per the `delta-diagrams` skill.
 
 Close with the operator's menu. Print the first two lines only when your own re-run of the
-closing verification is green, whatever `result.json.status` said:
+closing verification is green, whatever `result.json.status` said. Add `--no-simplify` to the
+second line only when the notes record `simplify: ran`:
 
       Review and ship:               /review-to-pr --model opus
-      Ship without review:           /commit-open-pr   (say the executor already ran simplify, skip the cleanup)
+      Ship without review:           /commit-open-pr [--no-simplify]
       Not finished:                  /delegate-plan <executor> --resume "<instruction>"
       Discard:                       git worktree remove --force <worktree>
 
