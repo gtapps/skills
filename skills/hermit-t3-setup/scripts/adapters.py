@@ -10,6 +10,11 @@ import tempfile
 VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
 ADAPTER = re.compile(rf"(/[^\s]+/hermitd-relay/)({VERSION})/acp/hermit-acp\.mjs")
 DOCKER = "/usr/bin/docker"
+PROC = Path("/proc")
+
+
+class Unverified(Exception):
+    """Only fixed, non-sensitive diagnostic messages belong here."""
 
 
 def runtime(config, index):
@@ -20,17 +25,47 @@ def runtime(config, index):
     if (command == DOCKER and index == 6 and args[:4] == ["exec", "-i", "--user", "claude"]
             and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", args[4]) and args[5] == "/usr/bin/node"):
         return args[4]
-    raise ValueError("unsupported invocation")
+    raise Unverified("unsupported invocation")
 
 
 def output(*args):
     return subprocess.check_output(args, timeout=10, stderr=subprocess.DEVNULL, text=True)
 
 
-def running_version(container, root):
+def native_feeder(args):
+    def option(key):
+        values = [arg.removeprefix(key) for arg in args if arg.startswith(key)]
+        if len(values) != 1 or not values[0]:
+            raise Unverified("expected one secret file, host and port")
+        return values[0]
+
+    secret = Path(option("--secret-file="))
+    if not secret.is_absolute():
+        raise Unverified("expected absolute secret file path")
+    url = f"http://{option('--host=')}:{option('--port=')}"
+    return secret, url
+
+
+def owns_feeder(pid, secret, url):
+    proc = PROC / pid
+    if not (proc / "ns/mnt").samefile(PROC / "self/ns/mnt"):
+        return False
+    # Match the relay's state directory and feeder without opening the secret.
+    env = (proc / "environ").read_bytes().split(b"\0")
+    state = next((os.fsdecode(e.split(b"=", 1)[1]) for e in env
+                  if e.startswith(b"RELAY_STATE_DIR=")), None)
+    if not state or not Path(state).is_absolute() or Path(state) != secret.parent:
+        return False
+    config = json.loads((secret.parent / "config.json").read_bytes(), object_pairs_hook=unique)
+    return any("acp:" in f["prefixes"] and f["url"].rstrip("/") == url
+               and secret.parent / f["secret_file"] == secret for f in config["feeders"])
+
+
+def running_version(container, root, args):
     if container:
         rows = output(DOCKER, "top", container, "-eo", "pid,comm,args")
     else:
+        feeder = native_feeder(args)
         rows = output("/usr/bin/ps", "-ww", "-u", str(os.getuid()), "-o", "pid,comm,args")
     server = re.compile(rf"{re.escape(root)}({VERSION})/server\.ts")
     versions = []
@@ -41,16 +76,18 @@ def running_version(container, root):
         match = server.fullmatch(fields[3])
         if not match:
             continue
-        if not container and not Path(f"/proc/{fields[0]}/ns/mnt").samefile("/proc/self/ns/mnt"):
+        if not container and not owns_feeder(fields[0], *feeder):
             continue
         versions.append(match[1])
-    version, = versions  # Never guess between residents sharing a cache.
+    if len(versions) != 1:
+        raise Unverified("multiple matching relays" if versions else "no matching relay")
+    version = versions[0]
     target = f"{root}{version}/acp/hermit-acp.mjs"
     if container:
         output(DOCKER, "exec", "--user", "claude", container, "/usr/bin/test", "-f", target)
         output(DOCKER, "exec", "--user", "claude", container, "/usr/bin/test", "-r", target)
     elif not Path(target).is_file() or not os.access(target, os.R_OK):
-        raise ValueError("missing adapter")
+        raise Unverified("missing or unreadable adapter")
     return version
 
 
@@ -85,6 +122,7 @@ def reconcile(path, selected):
     pending = set(selected)
     changed = False
     blocked = False
+    checked = 0
     for name, provider in sorted(settings["providerInstances"].items()):
         if selected and name not in selected:
             continue
@@ -93,26 +131,43 @@ def reconcile(path, selected):
         if "hermit-acp.mjs" not in str(args):
             continue
         pending.discard(name)
+        if provider.get("enabled") is False:
+            print(json.dumps(name), "disabled")
+            if selected:
+                blocked = True
+            continue
         try:
             if (provider.get("driver") != "acpRegistry" or config.get("source") != "local"
                     or provider.get("enabled") is not True or not isinstance(args, list)):
-                raise ValueError("unsupported provider")
+                raise Unverified("unsupported provider")
             index, = [i for i, arg in enumerate(args) if "hermit-acp.mjs" in arg]
             match = ADAPTER.fullmatch(args[index])
             if not match or ".." in Path(args[index]).parts:
-                raise ValueError("unsupported path")
+                raise Unverified("unsupported path")
             root, old = match.groups()
-            live = running_version(runtime(config, index), root)
-            if selected and live != selected[name]:
-                raise ValueError("unexpected version")
-        except (KeyError, ValueError, OSError, subprocess.SubprocessError, TypeError):
-            print(json.dumps(name), "unverified")
+            live = running_version(runtime(config, index), root, args)
+        except Unverified as error:
+            print(json.dumps(name), "unverified:", error)
             blocked = True
             continue
+        except (KeyError, ValueError, OSError, subprocess.SubprocessError, TypeError, AttributeError):
+            print(json.dumps(name), "unverified: check runtime access and provider or feeder configuration")
+            blocked = True
+            continue
+        checked += 1
         print(json.dumps(name), "configured", old, "running", live)
+        if selected and live != selected[name]:
+            print(json.dumps(name), "running version differs from requested", selected[name])
+            blocked = True
+            continue
         if old != live:
             changed = True
             args[index] = f"{root}{live}/acp/hermit-acp.mjs"
+    for name in sorted(pending):
+        print(json.dumps(name), "no matching relay provider")
+    if not checked:
+        print("No active relay adapters verified")
+        return 2
     if pending or blocked:
         return 2
     if not changed:
