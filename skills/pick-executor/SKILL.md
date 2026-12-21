@@ -17,7 +17,7 @@ A GitHub issue (read it with `gh issue view <n> --json title,body,labels,comment
 
    | Part | Runner | Executors |
    |---|---|---|
-   | Plan and probe | this Claude Code session, or `delegate-plan-review` | the session; or codex, grok, copilot, claude |
+   | Plan and probe | a Claude Code session (a helper or separate thread when the caller is an orchestrator or resident), or `delegate-plan-review` | that session; or codex, grok, copilot, claude |
    | Build | `delegate-plan` (also inside `delegate-ship`) | codex, grok, copilot, agy, claude |
    | Review | `delegate-ship` (fixed Opus at high), or `review-to-pr --model <m>` | a Claude model in a `/code-review` subagent |
 
@@ -37,6 +37,6 @@ A GitHub issue (read it with `gh issue view <n> --json title,body,labels,comment
     [Strengths last reviewed <date>, may be stale.]
     Next: <the commands the operator would type, for example /delegate-ship codex @plan.md>
 
-Next names each part's runner. When the review should not be `delegate-ship`'s fixed Opus at high, print `/delegate-plan <executor> @plan.md` followed by `/review-to-pr --model <m>` instead of `/delegate-ship`.
+Next names each part's runner. For plan and probe, that is the Claude Code session that will do it, never the orchestrator or resident that called this skill. When the review should not be `delegate-ship`'s fixed Opus at high, print `/delegate-plan <executor> @plan.md` followed by `/review-to-pr --model <m>` instead of `/delegate-ship`.
 
 Write the reasons in the operator's language.
