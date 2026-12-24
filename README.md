@@ -64,6 +64,16 @@ Invoke skills as `/name` in Claude Code, Copilot CLI, and Antigravity, or `$name
 
 In Codex, Grok CLI, Copilot CLI, or Antigravity: `tackle-task`, draft a plan, `final-plan-check`, then `worktree-ship`.
 
+## Claude Code cloud sessions
+
+Cloud sessions and project threads don't read the skills installed on your machine. [`marketplace.json`](.claude-plugin/marketplace.json) publishes the issue-to-PR skills as the `cloud-ship` plugin, read from the same `skills/` folder:
+
+1. On [claude.ai/customize/plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace** and enter `gtapps/skills`.
+2. Turn on **Sync automatically** for the marketplace, then add `cloud-ship`.
+3. Start a new cloud session. Plugin skills carry the plugin's name: use `/cloud-ship:worktree-ship --no-worktree`, since the session already has its own clone.
+
+The plugin has no `version`, so every commit to `skills/` on `main` is an update. It also syncs to Claude Code on your machine; [turn it off there](https://code.claude.com/docs/en/plugins/loading#control-which-synced-plugins-load) if you installed the skills with the CLI.
+
 ## Project and user sections
 
 The skills hold mechanisms only. Rules that belong to one project, or to one person, are declared outside this repo and read when a skill needs them.

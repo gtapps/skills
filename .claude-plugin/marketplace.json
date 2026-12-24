@@ -1,0 +1,26 @@
+{
+  "name": "gtapps-skills",
+  "owner": {
+    "name": "gtapps"
+  },
+  "metadata": {
+    "description": "Agent workflows for taking an issue to a reviewed pull request"
+  },
+  "plugins": [
+    {
+      "name": "cloud-ship",
+      "source": "./skills",
+      "description": "Investigate, plan, implement, review and publish from Claude Code cloud sessions",
+      "skills": [
+        "./tackle-task",
+        "./final-plan-check",
+        "./worktree-ship",
+        "./review-to-pr",
+        "./review-findings",
+        "./commit",
+        "./open-pr",
+        "./delta-diagrams"
+      ]
+    }
+  ]
+}
