@@ -22,6 +22,9 @@ In a Claude Code cloud session these commands fail with a 403 that says `GitHub 
     gh api repos/<owner>/<repo>/issues/<number> --jq '{title, body, labels: [.labels[].name], author: .user.login, state, url: .html_url}'
     gh api --paginate repos/<owner>/<repo>/issues/<number>/comments --jq '.[] | {author: .user.login, created_at, body}'
     gh api --paginate "repos/<owner>/<repo>/pulls?state=open&per_page=100" --jq '.[] | select("\(.title) \(.body) \(.head.ref)" | test("(^|[^0-9])<issue-number>([^0-9]|$)")) | {number, title, branch: .head.ref, url: .html_url}'
+    gh api --paginate repos/<owner>/<repo>/issues/<number>/timeline --jq '.[] | select(.event == "cross-referenced") | .source.issue | select(.pull_request and .state == "open") | {number, title, url: .html_url}'
+
+The last call also finds open PRs that mention the issue only in a comment.
 
 If the issue is closed, surface that fact before continuing. For pasted content, use it directly. If no issue or task is identifiable, ask for it.
 
