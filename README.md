@@ -73,7 +73,7 @@ The skills hold mechanisms only. Rules that belong to one project, or to one per
 | `## Planning lenses` | Questions every plan must answer | `final-plan-check`, `tackle-task` |
 | `## Verification rows` | "If the change touches X, also run Y" | `plan-implementation`, `worktree-ship` |
 | `## Executor environment` | Variables or command prefixes an external executor needs | `plan-implementation` |
-| `## Executor routing` | This project's exceptions to the general executor suggestions | `pick-executor` |
+| `## Executor routing` | Exceptions to the general executor suggestions, and model, effort and reviewer defaults for T3 work | `pick-executor`, `t3-tackle-issues` |
 
 Put a heading in your user instructions for rules you want everywhere, in a project's `CLAUDE.md` or `AGENTS.md` for rules of that project, or in a file one of those points to. Every section is optional. A skill that finds none says so in one line and continues with its defaults.
 
@@ -173,7 +173,7 @@ Install grilling separately for the planning pipeline. Repeat for Claude Code wi
 | Example | Outcome |
 | --- | --- |
 | [`$t3-delegate`](skills/t3-delegate/SKILL.md) | Delegate an outcome, verify the return and report in the original conversation |
-| [`$t3-tackle-issues`](skills/t3-tackle-issues/SKILL.md) | Investigate open Hermitd issues without edits, summarize each verified result as it arrives, then compare dependencies and shipping order |
+| [`$t3-tackle-issues`](skills/t3-tackle-issues/SKILL.md) | Investigate open issues of any repository without edits, summarize each verified result as it arrives, then compare dependencies and shipping order |
 | [`$t3-plan-pipeline`](skills/t3-plan-pipeline/SKILL.md) | Ground a proposal, review and request approval |
 | [`$t3-delegate-plan-review --verify`](skills/t3-delegate-plan-review/SKILL.md) | Check an independent critique against the repository |
 | [`$t3-delegate-plan`](skills/t3-delegate-plan/SKILL.md) | Leave verified changes unstaged in an isolated checkout |

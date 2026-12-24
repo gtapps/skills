@@ -7,7 +7,7 @@ description: Route an authorized Hermit resident assignment to T3 over external 
 
 Only the resident routes work. Stay at the launch root. Use this route only when resident ownership and T3 dispatch are authorized. Stop on conflicting ownership or mandatory helper rules. Reuse the existing task or follow /hermitd:task intake through card and record creation only. T3 is the sole dispatch for this assignment. Follow task rules for decisions and closure. Keep the original record, card, requester and reply target with the resident. Use task notes in the open record, never direct file edits. Workers cannot route, decide, close or deliver.
 
-Follow [t3-delegate](../t3-delegate/SKILL.md) for dispatch and completion. Preserve project helper eligibility and checkout rules, including isolation for writers and the exact authorized Core root for read-only issue comparisons. Stop on missing authority or controls. Never substitute providers, models, options or permissions.
+Follow [t3-delegate](../t3-delegate/SKILL.md) for dispatch and completion. Preserve project helper eligibility and checkout rules, including isolation for writers and a worktree of its own for each issue investigation. Stop on missing authority or controls. Never substitute providers, models, options or permissions.
 
 Before dispatch record a distinct clientRequestId, environment, project, verified checkout/base and requested settings per assignment. Launch via t3_thread_launch. On an uncertain reply reconcile using the same clientRequestId and identical request. Save the returned threadId, link and runId and confirm the actual checkout and settings before accepting work. Track each run independently.
 
@@ -52,6 +52,8 @@ For each authorized, verified and still-current update call `send_message` with 
 - For a report entrusted to the owner, reuse its `report_id`.
 - For a worker event, use the verified original `runId` plus the event name, e.g. `<runId>:result`.
 - For an assignment or combined result, use its existing `clientRequestId` plus the event name, e.g. `<clientRequestId>:summary`. Bind the summary to the same originating assignment regardless of completion order.
+
+When one request has several workers, post each verified result as its own update as soon as it lands, then the combined summary. Do this even when the calling skill only asks for a combined report.
 
 Use distinct stable event names for distinct updates, including an existing source key for repeated events. Keep the same identity through retries, rechecks, compaction and restarts. Never derive it from prose, time or randomness. Reuse the original text for receipt checks. Keep only recovery inputs missing from the workflow in task notes. Relay owns the queue and receipts.
 
