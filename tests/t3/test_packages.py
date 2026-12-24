@@ -68,6 +68,13 @@ class Packages(unittest.TestCase):
         self.assertIn("-R <owner/repo>", issues)
         self.assertIn("`## Executor routing`", issues)
         self.assertNotIn("separate chat reply", issues)
+        self.assertIn("Keep a repository the operator names", issues)
+        self.assertIn("Fill each missing setting on its own", issues)
+        self.assertIn("continues in that same thread", issues)
+        self.assertIn("Leave out earlier findings", issues)
+        self.assertIn("rule the loaded instructions require in every worker", issues)
+        run = (SKILLS / "hermit-t3-run/SKILL.md").read_text()
+        self.assertIn("post each verified result as its own update", run)
 
     def test_verified_issue_handoff(self):
         refs = SKILLS / "t3-delegate/references"
