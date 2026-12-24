@@ -58,9 +58,16 @@ class Packages(unittest.TestCase):
         self.assertIn("delegate_task", inside)
         self.assertIn("shared isolation", inside)
         self.assertIn("t3_thread_launch", outside)
-        self.assertIn('"type":"root"', outside)
+        self.assertIn('"type":"worktree"', outside)
         self.assertNotIn("delegate_task", outside)
         self.assertIn("one combined report", outside)
+
+    def test_issue_skill_is_generic(self):
+        issues = (SKILLS / "t3-tackle-issues/SKILL.md").read_text()
+        self.assertNotRegex(issues, r"(?i)hermitd|/home/|Core checkout|opus 5|gpt-")
+        self.assertIn("-R <owner/repo>", issues)
+        self.assertIn("`## Executor routing`", issues)
+        self.assertNotIn("separate chat reply", issues)
 
     def test_verified_issue_handoff(self):
         refs = SKILLS / "t3-delegate/references"
