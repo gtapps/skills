@@ -54,6 +54,8 @@ With any `Decisions needed` item, or an operator-owned gate still open in the pl
 
 Then halt with the PR URL and that list. On the operator's answer: apply it (commit the held files or restore them, apply or drop a finding), record an accepted contract change in the plan file, re-verify, push, and run `gh pr ready` once no item and no operator-owned gate is open.
 
+In a Claude Code cloud session `gh pr ready` fails with a 403 that says `GitHub GraphQL is not available`, and REST cannot switch a PR between draft and ready. Halt and ask the operator to switch it on GitHub. When an existing PR has to become a draft, confirm the switch with `gh api repos/<owner>/<repo>/pulls/<number> --jq .draft` before pushing.
+
 **7. Report.** Lead with the PR URL. Then the verification tables from before and after the review, the reviewer model and level, the fix diff stat, and the findings with their fixed or skipped state. Pass through the follow-up lines open-pr prints, unchanged.
 
 ## Don't

@@ -18,9 +18,13 @@ Run and inspect:
 
 Stop if this is not a Git repository, gh is missing or unauthenticated, or no GitHub remote exists. Ask before publishing to an unexpected fork or upstream.
 
+In a Claude Code cloud session, `gh pr` and `gh repo view` fail with a 403 that says `GitHub GraphQL is not available`. Use the REST form given beside each command there. If `gh auth status` fails in one, `gh` still counts as authenticated when this prints the default branch:
+
+    gh api repos/<owner>/<repo> --jq .default_branch
+
 Determine:
 
-- Remote default branch from gh repo view --json defaultBranchRef. Fall back to the symbolic origin/HEAD ref when GitHub cannot answer.
+- Remote default branch from gh repo view --json defaultBranchRef (REST: the `gh api` call above). Fall back to the symbolic origin/HEAD ref when GitHub cannot answer.
 - Base branch from the user's request or the remote default.
 - Comparison base as origin/<base> when that ref exists; do not rely on a locally advanced base branch.
 - Existing repository branch conventions from the loaded project instructions and `git branch` output.
@@ -67,8 +71,15 @@ An empty range means there is nothing to publish. Stop rather than inventing a c
 
        gh pr list --head <branch> --json number,url,title,body
 
+   REST:
+
+       gh api "repos/<owner>/<repo>/pulls?state=open&head=<head-owner>:<branch>" --jq '.[] | {number, url: .html_url, title, body}'
+
    If one exists, compare its body with the current change and flag material drift when returning its URL. Don't recreate it or edit the body without authorization. Preserve human-authored text in authorized updates. If the caller requires a draft with `Decisions needed`, keep its draft gate. Without permission to add missing notes, return the URL and unpublished notes to the caller to report and halt for authorization.
-9. Create against the selected base. Create a draft when the user or the calling skill requires one; otherwise create a ready-for-review PR.
+9. Create against the selected base. Create a draft when the user or the calling skill requires one; otherwise create a ready-for-review PR. REST, with `draft=true` for a draft:
+
+       gh api repos/<owner>/<repo>/pulls -f title="<title>" -f head="<head-owner>:<branch>" -f base="<base>" -F body=@<body-file> -F draft=false --jq .html_url
+
 10. Report URL, title, head branch, base branch, and actual validation. In Claude Code, also read [the review handoff](references/claude-code.md) and print its follow-up commands.
 
 ## Guardrails
