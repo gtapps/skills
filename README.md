@@ -70,7 +70,7 @@ Cloud sessions and project threads don't read the skills installed on your machi
 
 1. On [claude.ai/customize/plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace** and enter `gtapps/skills`.
 2. Turn on **Sync automatically** for the marketplace, then add `cloud-ship`.
-3. Start a new cloud session. Use `/worktree-ship --no-worktree`, since the session already has its own clone.
+3. Start a new cloud session. Plugin skills carry the plugin's name: use `/cloud-ship:worktree-ship --no-worktree`, since the session already has its own clone.
 
 The plugin has no `version`, so every commit to `skills/` on `main` is an update. It also syncs to Claude Code on your machine; [turn it off there](https://code.claude.com/docs/en/plugins/loading#control-which-synced-plugins-load) if you installed the skills with the CLI.
 

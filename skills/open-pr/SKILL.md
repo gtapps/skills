@@ -73,10 +73,10 @@ An empty range means there is nothing to publish. Stop rather than inventing a c
 
    REST:
 
-       gh api "repos/<owner>/<repo>/pulls?state=open&head=<head-owner>:<branch>" --jq '.[] | {number, url: .html_url, title, body}'
+       gh api --method GET repos/<owner>/<repo>/pulls -f state=open -f head='<head-owner>:<branch>' --jq '.[] | {number, url: .html_url, title, body, draft}'
 
    If one exists, compare its body with the current change and flag material drift when returning its URL. Don't recreate it or edit the body without authorization. Preserve human-authored text in authorized updates. If the caller requires a draft with `Decisions needed`, keep its draft gate. Without permission to add missing notes, return the URL and unpublished notes to the caller to report and halt for authorization.
-9. Create against the selected base. Create a draft when the user or the calling skill requires one; otherwise create a ready-for-review PR. REST, with `draft=true` for a draft:
+9. Create against the selected base. Create a draft when the user or the calling skill requires one; otherwise create a ready-for-review PR. REST, with `draft=true` for a draft, and `-f head_repo=<head-repo>` added when the branch is in another repository of the same organization:
 
        gh api repos/<owner>/<repo>/pulls -f title="<title>" -f head="<head-owner>:<branch>" -f base="<base>" -F body=@<body-file> -F draft=false --jq .html_url
 
