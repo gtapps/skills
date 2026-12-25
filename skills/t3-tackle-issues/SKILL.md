@@ -22,18 +22,18 @@ Send this [tackle-task](../tackle-task/SKILL.md) brief with the placeholders and
 
 For a re-run, second opinion or model comparison, add only the scope notes the operator gave. Leave out earlier findings, recommendations and any overlap leads they did not ask for, so the new read stays independent.
 
-> Use the tackle-task skill on <issue URL>. Work in your assigned checkout (outside T3 launches: the worktree T3 gave this thread). First confirm its path and that HEAD is <expected SHA>. Pass `-R <owner/repo>` to every gh command. Investigation only. No edits, issue changes or commits. Follow the repository's own instructions. Check what the project and its platform already provide before proposing a mechanism, and cite sources. Check the overlap leads and return the full report for #N only. Unless the verdict is Nothing to do, end it with one today and after example for a person affected, what a smaller version would cut and lose, each open decision numbered N.1, N.2 with its options and your pick, and any live check it needs with who can run it.
+> Use the tackle-task skill on <issue URL>. Work in your assigned checkout (outside T3 launches: the worktree T3 gave this thread). First confirm its path and that HEAD is <expected SHA>. Pass `-R <owner/repo>` to every gh command. Investigation only. No edits, issue changes or commits. Follow the repository's own instructions. Check what the project and its platform already provide before proposing a mechanism, and cite sources. Check any overlap leads and return the full report for #N only. Unless the verdict is Nothing to do, end it with: one today and after example for a person affected; what a smaller version would cut and lose, and whether to take it; what already covers the need, with a link, or none found and where you looked; each open decision numbered N.1, N.2 with its options and your pick; and each live check it needs, with who can run it and why when that is the operator.
 
 As each investigation finishes, check the returned revision and evidence. Reject partial or stale results. Immediately give the caller one summary per verified issue that the operator can decide from without opening the report:
 
-    #N: <verdict>, <recommendation>
+    #N: <verdict>, <recommendation and the reason that decides it>
     Today / After: <the example>
     Smaller version: <what it would cut and lose, and whether to take it, or nothing to cut>
     Already exists: <what the platform or a named alternative covers, with a link, or none found>
     Decisions: <N.1, N.2, each with its options and the marked pick, or none>
-    Live check: <none, an agent can run it, or needs the operator and why>
+    Live check: <each check, who runs it, and why when it needs the operator, or none>
 
-Fill each line from the verified report, never from a guess, and write unknown where the report does not settle it. For Nothing to do, give only the verdict, the evidence and the suggested issue action. The invoking skill or host decides how to present progress.
+Fill each line from the verified report, never from a guess, and write unknown where the report does not settle it. For Nothing to do, give only the issue number, the verdict, the evidence and the suggested issue action. The invoking skill or host decides how to present progress.
 
 Once all issues settle, return one combined report to the original conversation. Keep every issue in the table, including skipped, unverified, blocked and failed rows. Separate confirmed dependencies from possible overlap. Use reported intent, N/A for Nothing to do and unknown when unavailable. Suggest order only for shipping recommendations supported by evidence.
 
