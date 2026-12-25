@@ -18,13 +18,22 @@ Follow [t3-delegate](../t3-delegate/SKILL.md) for each verified open issue in in
 
 Defaults for model, effort and reviewer: (**Declared sections.** A project or a user can declare `## Executor routing`. Look for the heading in the instruction files loaded for this session, at user level and at project level (`CLAUDE.md`, `AGENTS.md`), and in any file one of them points to for that heading; read a pointed-to file before using it. When a section is declared nowhere, say so in one line and continue.) Use its lines for T3 work. The operator's words for an issue win, then the project's lines, then the user's. Fill each missing setting on its own. For a missing model, inherit this thread's inside T3. Outside T3 use the T3 project's default, or ask once for the whole batch. A missing effort takes the model's default and a missing reviewer takes the shipping skill's. After approval, apply the declared build settings to the same thread with `t3_thread_configure` before the build, and pass any declared reviewer to `t3-worktree-ship`.
 
-Send this [tackle-task](../tackle-task/SKILL.md) brief with the placeholders and leads filled in. Add any rule the loaded instructions require in every worker or helper brief. The worker loads the repository's own instructions from its checkout, so do not repeat them.
+Send this [tackle-task](../tackle-task/SKILL.md) brief with the placeholders and leads filled in. Add any rule the loaded instructions require in every worker or helper brief. The worker loads the repository's own instructions from its checkout, so do not repeat them. A worker on another machine cannot read this user's files, so paste any user-level `## Planning lenses` into its brief.
 
 For a re-run, second opinion or model comparison, add only the scope notes the operator gave. Leave out earlier findings, recommendations and any overlap leads they did not ask for, so the new read stays independent.
 
-> Use the tackle-task skill on <issue URL>. Work in your assigned checkout (outside T3 launches: the worktree T3 gave this thread). First confirm its path and that HEAD is <expected SHA>. Pass `-R <owner/repo>` to every gh command. Investigation only. No edits, issue changes or commits. Follow the repository's own instructions. Check what the project and its platform already provide before proposing a mechanism, and cite sources. Check the overlap leads and return the full report for #N only.
+> Use the tackle-task skill on <issue URL>. Work in your assigned checkout (outside T3 launches: the worktree T3 gave this thread). First confirm its path and that HEAD is <expected SHA>. Pass `-R <owner/repo>` to every gh command. Investigation only. No edits, issue changes or commits. Follow the repository's own instructions. Check what the project and its platform already provide before proposing a mechanism, and cite sources. Check the overlap leads and return the full report for #N only. Unless the verdict is Nothing to do, end it with one today and after example for a person affected, what a smaller version would cut and lose, each open decision numbered N.1, N.2 with its options and your pick, and any live check it needs with who can run it.
 
-As each investigation finishes, check the returned revision and evidence. Reject partial or stale results. Immediately give the caller one summary per verified issue with the issue number, verdict, recommendation and open question count. Use unknown for an unavailable count and N/A for a verdict without a recommendation. The invoking skill or host decides how to present progress.
+As each investigation finishes, check the returned revision and evidence. Reject partial or stale results. Immediately give the caller one summary per verified issue that the operator can decide from without opening the report:
+
+    #N: <verdict>, <recommendation>
+    Today / After: <the example>
+    Smaller version: <what it would cut and lose, and whether to take it, or nothing to cut>
+    Already exists: <what the platform or a named alternative covers, with a link, or none found>
+    Decisions: <N.1, N.2, each with its options and the marked pick, or none>
+    Live check: <none, an agent can run it, or needs the operator and why>
+
+Fill each line from the verified report, never from a guess, and write unknown where the report does not settle it. For Nothing to do, give only the verdict, the evidence and the suggested issue action. The invoking skill or host decides how to present progress.
 
 Once all issues settle, return one combined report to the original conversation. Keep every issue in the table, including skipped, unverified, blocked and failed rows. Separate confirmed dependencies from possible overlap. Use reported intent, N/A for Nothing to do and unknown when unavailable. Suggest order only for shipping recommendations supported by evidence.
 
