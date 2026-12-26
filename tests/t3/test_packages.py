@@ -61,6 +61,17 @@ class Packages(unittest.TestCase):
         self.assertIn('"type":"worktree"', outside)
         self.assertNotIn("delegate_task", outside)
         self.assertIn("one combined report", outside)
+        self.assertIn("explicitly requested top-level issue threads", inside)
+        self.assertIn("one `t3_thread_launch` per new issue", outside)
+
+    def test_issue_continuation(self):
+        run = (SKILLS / "hermit-t3-run/SKILL.md").read_text().split("## Local observation")[0]
+        self.assertIn("t3_thread_launch once per issue", run)
+        self.assertIn("t3_thread_send on the verified thread", run)
+        self.assertIn("authorized children", run)
+        delegate = (SKILLS / "t3-delegate/SKILL.md").read_text()
+        self.assertIn("one execution thread per issue", delegate)
+        self.assertIn("fresh children", delegate)
 
     def test_issue_skill_is_generic(self):
         issues = (SKILLS / "t3-tackle-issues/SKILL.md").read_text()
