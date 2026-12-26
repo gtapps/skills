@@ -4,9 +4,9 @@ Resolve the caller's requested providers, models and effort against T3 capabilit
 
 Provide only the task, acceptance criteria, allowed actions, constraints, stop conditions and evidence to return. Include repository, base, reviewer policy and frozen plan verbatim or by verified accessible path with digest when applicable. Exclude credentials, private history and unrelated task data.
 
-Reuse the verified issue thread. From elsewhere use `t3_thread_send` for the next stage. Explicitly authorize requested child reviews and checks in the brief. Stop on ambiguous identity.
+Reuse existing issue threads. From elsewhere queue the next stage on the verified thread with `t3_thread_send` and `mode: "queue"`. Explicitly authorize requested child reviews and checks. Stop on ambiguous identity.
 
-Save a distinct clientRequestId before each MCP launch or send. Reuse it on uncertain replies.
+Save a distinct clientRequestId before each MCP launch or send. Reconcile uncertain replies with the identical request and ID. Never duplicate pending work.
 
 ## Inside T3
 
