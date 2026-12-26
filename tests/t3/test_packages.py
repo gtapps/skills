@@ -75,6 +75,7 @@ class Packages(unittest.TestCase):
         dispatch = (SKILLS / "t3-delegate/references/dispatch.md").read_text()
         self.assertIn('`t3_thread_send` and `mode: "queue"`', dispatch)
         issues = (SKILLS / "t3-tackle-issues/SKILL.md").read_text()
+        self.assertIn("prepare a new brief for the verified target SHA", issues)
         self.assertIn("pass the brief unchanged to a fresh child", issues)
 
     def test_issue_skill_is_generic(self):
