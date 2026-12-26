@@ -4,7 +4,9 @@ Resolve the caller's requested providers, models and effort against T3 capabilit
 
 Provide only the task, acceptance criteria, allowed actions, constraints, stop conditions and evidence to return. Include repository, base, reviewer policy and frozen plan verbatim or by verified accessible path with digest when applicable. Exclude credentials, private history and unrelated task data.
 
-For MCP launches save a distinct clientRequestId per assignment before dispatch. Reuse it on an uncertain launch reply. Never duplicate a running task.
+Reuse existing issue threads. From elsewhere queue the next stage on the verified thread with `t3_thread_send` and `mode: "queue"`. Explicitly authorize requested child reviews and checks. Stop on ambiguous identity.
+
+Save a distinct clientRequestId before each MCP launch or send. Reconcile uncertain replies with the identical request and ID. Never duplicate pending work.
 
 ## Inside T3
 
@@ -12,7 +14,7 @@ Check `orchestrator_capabilities` once before the first T3 delegation. Use `dele
 
 ## Outside T3
 
-Use authorized external MCP. Check capabilities and identify the project explicitly. Keep a resident at its launch root and honor its task, helper and checkout rules. If a required helper route is unavailable, stop. An ACP conversation alone provides no execution or completion guarantee.
+Use authorized external MCP. Check capabilities and project identity. Keep residents at their launch root. Honor task, helper and checkout rules. Stop if required routes are unavailable. ACP alone cannot guarantee completion.
 
 ## Top-level threads inside or outside T3
 

@@ -5,11 +5,11 @@ description: Route an authorized Hermit resident assignment to T3 over external 
 
 # Run T3 work from a Hermit
 
-Only the resident routes work. Stay at the launch root. Use this route only when resident ownership and T3 dispatch are authorized. Stop on conflicting ownership or mandatory helper rules. Reuse the existing task or follow /hermitd:task intake through card and record creation only. T3 is the sole dispatch for this assignment. Follow task rules for decisions and closure. Keep the original record, card, requester and reply target with the resident. Use task notes in the open record, never direct file edits. Workers cannot route, decide, close or deliver.
+Stay at the launch root. Require authorized resident ownership and T3 dispatch. Stop on ownership or helper conflicts. Reuse the existing task or follow /hermitd:task intake through card and record creation only. T3 is the sole dispatch for this assignment. Keep the record, card, requester and reply target with the resident. Follow task rules and use task notes, never direct file edits. Workers may delegate authorized children within T3. Only the resident routes Hermit work, decides, closes or delivers.
 
 Follow [t3-delegate](../t3-delegate/SKILL.md) for dispatch and completion. Preserve project helper eligibility and checkout rules, including isolation for writers and a worktree of its own for each issue investigation. Stop on missing authority or controls. Never substitute providers, models, options or permissions.
 
-Before dispatch record a distinct clientRequestId, environment, project, verified checkout/base and requested settings per assignment. Launch via t3_thread_launch. On an uncertain reply reconcile using the same clientRequestId and identical request. Save the returned threadId, link and runId and confirm the actual checkout and settings before accepting work. Track each run independently.
+Record environment, project, checkout/base, settings and a distinct clientRequestId before dispatch. Use t3_thread_launch once per issue or standalone assignment. Use t3_thread_send on the verified thread for later stages, including review requests. Track each returned threadId, link and runId. Reconcile uncertain replies with the identical request and ID. Verify checkout and settings before accepting results.
 
 ## Local observation
 
