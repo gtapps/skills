@@ -62,7 +62,7 @@ Use Nothing to do only after a strong falsification attempt. Never base it solel
 
 Recommend the smallest sufficient response, including doing nothing or explaining it in an existing message or guide. Recommend more only if you name a concrete failure the smaller option leaves unsolved.
 
-Keep local effects inline. Expand where consumers differ. Separate evidence, predictions and material unknowns.
+Keep local effects inline. Expand where consumers differ. Separate evidence, predictions and material unknowns. Except for Nothing to do, use:
 
     ## Verdict: <verdict>
     **Intent:** <outcome, not the edit>

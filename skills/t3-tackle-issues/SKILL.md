@@ -22,13 +22,13 @@ Send this [tackle-task](../tackle-task/SKILL.md) brief with the placeholders and
 
 For a re-run, second opinion or model comparison, prepare a new brief for the verified target SHA with only requested scope notes and leads. Leave out earlier findings and recommendations. Have the issue thread pass the brief unchanged to a fresh child with the requested settings.
 
-> Use the tackle-task skill on <issue URL>. Work in your assigned checkout. First confirm its path and that HEAD is <expected SHA>. Pass `-R <owner/repo>` to every gh command. Investigation only. No edits, issue changes or commits. Follow the repository's own instructions. Check what the project and its platform already provide before proposing a mechanism, and cite sources. Check any overlap leads and return the full report for #N only. Unless the verdict is Nothing to do, end it with: one today and after example for a person affected; recommend the smallest option or name the concrete failure it leaves unsolved; what already covers the need, with a link, or none found and where you looked; each open decision numbered N.1, N.2 with its options and your pick; and each live check it needs, with who can run it and why when that is the operator.
+> Use the tackle-task skill on <issue URL>. Work in your assigned checkout. First confirm its path and that HEAD is <expected SHA>. Pass `-R <owner/repo>` to every gh command. Investigation only. No edits, issue changes or commits. Follow the repository's own instructions. Check what the project and its platform already provide before proposing a mechanism, and cite sources. Check any overlap leads and return the full report for #N only. Unless the verdict is Nothing to do, end with one today/after example for someone affected. Name and recommend the smallest option unless you identify a concrete failure it leaves unsolved. Link existing coverage or report where you searched. Number open decisions N.1, N.2 with options and your pick. List live checks, who runs each and why any require the operator.
 
 As each investigation finishes, check the returned revision and evidence. Reject partial or stale results. Immediately give the caller one summary per verified issue that the operator can decide from without opening the report:
 
     #N: <verdict>, <recommendation and the reason that decides it>
     Today / After: <the example>
-    Smaller version: <recommendation or concrete failure it leaves unsolved>
+    Smaller version: <smallest option and why to take it or what failure remains>
     Already exists: <what the platform or a named alternative covers, with a link, or none found>
     Decisions: <N.1, N.2, each with its options and the marked pick, or none>
     Live check: <each check, who runs it, and why when it needs the operator, or none>

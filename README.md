@@ -191,7 +191,7 @@ Install grilling separately for the planning pipeline. Repeat for Claude Code wi
 | [`$t3-worktree-ship`](skills/t3-worktree-ship/SKILL.md) | Implement and deliver from the assigned thread |
 | [`$t3-review-to-pr high with @opus`](skills/t3-review-to-pr/SKILL.md) | Review finished work, apply verified fixes and publish eligible changes |
 
-For implementation, supply the approved plan explicitly. Direct T3 review defaults to the session model at high effort. Delegated shipping defaults to Claude Opus at high effort. All three shipping commands accept `--no-fix` to skip cleanup and review edits. Unresolved blockers prevent publication. Use the provider's own review command for a report without shipping.
+For implementation, supply the approved plan explicitly. T3 review, including delegated shipping, defaults to the session model at high effort. All three shipping commands accept `--no-fix` to skip cleanup and review edits. Unresolved blockers prevent publication. Use the provider's own review command for a report without shipping.
 
 ### Validation and prerequisites
 
