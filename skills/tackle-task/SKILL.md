@@ -5,7 +5,7 @@ description: "Investigate a GitHub issue or pasted proposal, test its premise, a
 
 # Tackle Task
 
-Treat every issue or proposal as a hypothesis, not a specification. Attempt to disprove it before planning a fix. Keep the entire workflow read-only.
+Try to disprove the premise of each issue or proposal before planning a fix. Stay read-only.
 
 ## Resolve the input
 
@@ -60,9 +60,9 @@ Use Nothing to do only after a strong falsification attempt. Never base it solel
 
 ## Output
 
-Keep intent and impact proportional: inline a local effect, expand only where consequences differ by consumer. Distinguish evidence from predictions and material unknowns. For work you recommend shipping, include the regression check in the verification plan when relevant. Keep the Nothing to do exception above.
+Recommend the smallest sufficient response, including doing nothing or explaining it in an existing message or guide. Recommend more only if you name a concrete failure the smaller option leaves unsolved.
 
-Use this structure:
+Keep local effects inline. Expand where consumers differ. Separate evidence, predictions and material unknowns.
 
     ## Verdict: <verdict>
     **Intent:** <outcome, not the edit>
@@ -75,7 +75,7 @@ Use this structure:
     **Cost of doing nothing:** <specific consequence>
     ## Recommendation: <recommendation>
 
-For SHIP or SHIP WITH CAVEAT, append a minimal proposed approach, files to touch, and verification plan. For these two recommendations also answer each declared planning lens in one line, under a `## Lenses` heading placed before the proposed approach. (**Declared sections.** A project or a user can declare `## Planning lenses`. Look for the heading in the instruction files loaded for this session, at user level and at project level (`CLAUDE.md`, `AGENTS.md`), and in any file one of them points to for that heading; read a pointed-to file before using it. When a section is declared nowhere, say so in one line and continue.)
+For SHIP or SHIP WITH CAVEAT, give one line per declared planning lens under `## Lenses`, then the minimal approach, affected files and verification plan including relevant regression checks. (**Declared sections.** A project or a user can declare `## Planning lenses`. Look for the heading in the instruction files loaded for this session, at user level and at project level (`CLAUDE.md`, `AGENTS.md`), and in any file one of them points to for that heading; read a pointed-to file before using it. When a section is declared nowhere, say so in one line and continue.)
 
 For SHIP or SHIP WITH CAVEAT, also give every change the source proposes or asks to weigh its own row, optional and cost or maintenance sections included:
 

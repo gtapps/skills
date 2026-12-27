@@ -107,7 +107,7 @@ class Packages(unittest.TestCase):
     def test_delivery_defaults(self):
         for name in ("t3-review-to-pr", "t3-worktree-ship", "t3-delegate-ship"):
             self.assertIn("--no-fix", (SKILLS / name / "SKILL.md").read_text())
-        self.assertIn("Opus at high", (SKILLS / "t3-delegate-ship/SKILL.md").read_text())
+        self.assertIn("follow t3-review-to-pr defaults", (SKILLS / "t3-delegate-ship/SKILL.md").read_text())
 
     def test_parent_shipping(self):
         ship = (SKILLS / "t3-delegate-ship/SKILL.md").read_text()
