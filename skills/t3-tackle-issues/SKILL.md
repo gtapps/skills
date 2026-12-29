@@ -32,6 +32,7 @@ As each investigation finishes, check the returned revision and evidence. Reject
     Already exists: <what the platform or a named alternative covers, with a link, or none found>
     Decisions: <N.1, N.2, each with its options and the marked pick, or none>
     Live check: <each check, who runs it, and why when it needs the operator, or none>
+    Design check: <each planning lens the plan does not meet, or all fine>
 
 Fill each line from the verified report, never from a guess, and write unknown where the report does not settle it. For Nothing to do, give only the issue number, the verdict, the evidence and the suggested issue action. The invoking skill or host decides how to present progress.
 
